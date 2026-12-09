@@ -195,6 +195,8 @@ const CATEGORY_MAP = {
     'CORRUGATED_BOXES': { sheet: 'CORRUGATED_BOXES', handler: 'corrugatedBoxes' },
     'EPE FOAM': { sheet: 'EPE_FOAM', handler: 'epeFoam' },
     'EPE_FOAM': { sheet: 'EPE_FOAM', handler: 'epeFoam' },
+    'EPE LAMINATED': { sheet: 'EPE_LAMINATED', handler: 'epeLaminated' },
+    'EPE_LAMINATED': { sheet: 'EPE_LAMINATED', handler: 'epeLaminated' },
     'MACHINES': { sheet: 'MACHINES', handler: 'machines' },
     'AIR BUBBLE': { sheet: 'AIR_BUBBLE', handler: 'airBubble' },
     'AIR_BUBBLE': { sheet: 'AIR_BUBBLE', handler: 'airBubble' },
@@ -1151,6 +1153,9 @@ function calculatePrice(payload) {
             } else if (map.handler === 'epeFoam') {
                 matrix = _buildEpeFoamChart(product, map.sheet);
                 if (matrix) matrixTitle = 'EPE FOAM ' + matrix.colName;
+            } else if (map.handler === 'epeLaminated') {
+                matrix = _buildEpeLaminatedChart(product, map.sheet);
+                if (matrix) matrixTitle = 'EPE LAMINATED ' + matrix.colName;
             } else if (map.handler === 'airBubble') {
                 rawChart = _airBubbleComputedChart(map.sheet);
             } else if (map.handler === 'biocompostableCarryBag' &&
@@ -1486,6 +1491,14 @@ function getPaymentTerms(sku) {
         if (!formE) return [];
         const mTerms = _masterGetCreditTerms('EPE_FOAM', formE.colName);
         return mTerms ? Object.keys(mTerms) : [];
+    }
+
+    // EPE LAMINATED — master column "<Category_Sub> - <Variant_Type>"
+    if (cat === 'EPE LAMINATED' || cat === 'EPE_LAMINATED') {
+        const lam = _epeLamCol(product);
+        if (!lam) return [];
+        const mT = _masterGetCreditTerms('EPE_LAMINATED', lam.colName);
+        return mT ? Object.keys(mT) : [];
     }
 
     // MACHINES
@@ -2259,6 +2272,12 @@ function _qtyBracketsFor(product, map) {
 
         if (cat === 'PP STRAPPING ROLLS' || cat === 'PP_STRAPPING_ROLLS' || cat === 'BALE PATTI') {
             return _readStrapQtyTable('PP_STRAPPING_ROLLS', product.categorySub, product.variantType);
+        }
+
+        if (cat === 'EPE LAMINATED' || cat === 'EPE_LAMINATED') {
+            const lamQ = _epeLamCol(product);
+            if (lamQ && lamQ.isBig) return _masterGetQtyTable('EPE_LAMINATED', lamQ.colName) || ANY;
+            return ANY;
         }
 
         if (cat === 'EPE FOAM' || cat === 'EPE_FOAM') {
@@ -3183,6 +3202,53 @@ const _PRICING_HANDLERS = {
         };
     },
 
+    // EPE LAMINATED — column "<Category_Sub> - <Variant_Type>" e.g. "BIG ROLLS - 2MM".
+    // BIG ROLLS: flat-₹ margin, flat-₹ payment term (add), flat-₹ qty discount (subtract).
+    // SMALL ROLLS: % margin, % payment term, no quantity discount.
+    epeLaminated: function (product, qty, paymentTerm, sheetName, extras) {
+        const lam = _epeLamCol(product);
+        if (!lam) {
+            return { configured: true, error: 'Category_Sub must be "BIG ROLLS" or "SMALL ROLLS" and Variant_Type a thickness (e.g. 2MM). Currently: Sub="' + (product.categorySub || 'blank') + '", Variant="' + (product.variantType || 'blank') + '".', finalRate: null, breakdown: [] };
+        }
+        const mInc = _masterGetValue(sheetName, 'INCOMING', lam.colName);
+        if (!mInc.ok || isNaN(Number(mInc.value)) || Number(mInc.value) <= 0) {
+            return { configured: true, error: 'Column "' + lam.colName + '" or its INCOMING value was not found in EPE_LAMINATED sheet.', finalRate: null, breakdown: [] };
+        }
+        const incoming = Number(mInc.value);
+        const mMar = _masterGetValue(sheetName, 'MARGIN', lam.colName);
+        if (!mMar.ok) return { configured: true, error: 'Could not read MARGIN for "' + lam.colName + '" from EPE_LAMINATED sheet.', finalRate: null, breakdown: [] };
+        const credit = _masterGetCreditTerms(sheetName, lam.colName) || {};
+        const creditAdj = (credit[paymentTerm] !== undefined) ? Number(credit[paymentTerm]) : 0;
+        const fmtPct = function (p) { return (p * 100).toFixed(0) + '%'; };
+        const breakdown = [{ label: 'Incoming (' + lam.colName + ', from sheet)', value: incoming, sign: '=' }];
+        let sellingPrice, finalRate;
+        if (lam.isBig) {
+            const margin = _parseRupeeValue(mMar.value);
+            sellingPrice = incoming + margin;
+            breakdown.push({ label: 'Margin (flat ₹)', value: margin, sign: '+' });
+            breakdown.push({ label: 'Selling Price', value: sellingPrice, sign: '=', subtotal: true });
+            const qtyMatch = _findQtyDiscount(_masterGetQtyTable(sheetName, lam.colName) || [], qty);
+            finalRate = sellingPrice + creditAdj - qtyMatch.discount;
+            breakdown.push({ label: 'Credit Term: ' + paymentTerm + ' (₹' + creditAdj + ')', value: creditAdj, sign: '+' });
+            breakdown.push({ label: 'Qty Discount' + (qtyMatch.label ? ' (' + qtyMatch.label + ')' : ''), value: qtyMatch.discount, sign: '−' });
+        } else {
+            const marginPct = _epeLamPct(mMar.value);
+            sellingPrice = incoming * (1 + marginPct);
+            breakdown.push({ label: 'Margin (' + fmtPct(marginPct) + ')', value: incoming * marginPct, sign: '+' });
+            breakdown.push({ label: 'Selling Price', value: sellingPrice, sign: '=', subtotal: true });
+            finalRate = sellingPrice * (1 + creditAdj);
+            breakdown.push({ label: 'Credit Term: ' + paymentTerm + ' (' + fmtPct(creditAdj) + ')', value: sellingPrice * creditAdj, sign: '+' });
+            breakdown.push({ label: 'Qty Discount — NOT APPLICABLE for SMALL ROLLS', value: 0, sign: '−', blocked: true });
+        }
+        finalRate = Math.round(finalRate);
+        breakdown.push({ label: 'Final Rate per ' + (product.uom || 'KG') + ' (rounded)', value: finalRate, sign: '=', highlight: true });
+        return {
+            configured: true, error: null, variant: lam.colName, finalRate: finalRate,
+            pieceRate: null, boxRate: null, total: Math.round(finalRate * qty), uom: product.uom || 'KG',
+            oneTime: null, breakdown: breakdown, warnings: [], flags: []
+        };
+    },
+
     machines: function (product, qty, paymentTerm, sheetName, extras) {
         const variant = String(product.variantType || '').trim();
         const col = _machineVariantCol(variant);
@@ -3982,6 +4048,61 @@ function _findCorrugatedRow(sheetName, productName) {
         if (incoming != null && !isNaN(incoming)) return { incoming: incoming, margin: margin || 0 };
     }
     return null;
+}
+
+// ─── EPE LAMINATED HELPERS ────────────────────────────────────────────────────
+
+// Master column = "<Category_Sub> - <Variant_Type>" (e.g. "BIG ROLLS - 2MM").
+// Returns { colName, isBig } or null if Category_Sub isn't BIG/SMALL ROLLS or no thickness.
+function _epeLamCol(product) {
+    const sub = _normTight(String(product.categorySub || ''));
+    const thickness = String(product.variantType || '').trim().toUpperCase();
+    if (!thickness) return null;
+    if (sub === 'bigrolls' || sub === 'bigroll') return { colName: 'BIG ROLLS - ' + thickness, isBig: true };
+    if (sub === 'smallrolls' || sub === 'smallroll') return { colName: 'SMALL ROLLS - ' + thickness, isBig: false };
+    return null;
+}
+
+// Percent from a cell: "25%" or 0.25 (Sheets percent-format) -> 0.25; plain 25 -> 0.25.
+function _epeLamPct(v) {
+    const s = String(v == null ? '' : v).trim();
+    if (s.endsWith('%')) return parseFloat(s) / 100;
+    const n = Number(s);
+    if (isNaN(n)) return 0;
+    return n >= 1 ? n / 100 : n;
+}
+
+function _buildEpeLaminatedChart(product, sheetName) {
+    const lam = _epeLamCol(product);
+    if (!lam) return null;
+    const colName = lam.colName;
+    const mInc = _masterGetValue(sheetName, 'INCOMING', colName);
+    if (!mInc.ok || isNaN(Number(mInc.value)) || Number(mInc.value) <= 0) return null;
+    const incoming = Number(mInc.value);
+    const mMar = _masterGetValue(sheetName, 'MARGIN', colName);
+    if (!mMar.ok) return null;
+    const credit = _masterGetCreditTerms(sheetName, colName) || {};
+    const termList = Object.keys(credit).length ? Object.keys(credit) : ['PAYMENT ON PROFORMA'];
+
+    if (!lam.isBig) {
+        const sellingPrice = incoming * (1 + _epeLamPct(mMar.value));
+        const cells = termList.map(function (t) {
+            return { rate: Math.round(sellingPrice * (1 + (credit[t] || 0))) };
+        });
+        return { terms: termList, rows: [{ label: 'EPE LAMINATED ' + colName, min: null, max: null, cells: cells }], uom: product.uom || 'KG', dual: false, colName: colName };
+    }
+
+    const sellingPrice = incoming + _parseRupeeValue(mMar.value);
+    const qtyTable = _masterGetQtyTable(sheetName, colName) || [];
+    const brackets = qtyTable.length ? qtyTable : [{ label: 'Any Qty', min: 1, max: Infinity, discount: 0 }];
+    const rows = brackets.map(function (b) {
+        const cells = termList.map(function (t) {
+            return { rate: Math.round(sellingPrice + (credit[t] || 0) - (b.discount || 0)) };
+        });
+        const rowLabel = (b.label === 'Any Qty') ? 'EPE LAMINATED ' + colName : b.label;
+        return { label: rowLabel, min: b.min, max: (b.max === Infinity ? null : b.max), cells: cells };
+    });
+    return { terms: termList, rows: rows, uom: product.uom || 'KG', dual: false, colName: colName };
 }
 
 // ─── EPE FOAM HELPERS ─────────────────────────────────────────────────────────
