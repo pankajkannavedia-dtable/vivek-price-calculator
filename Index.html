@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Price Calculator — Vivek Industries</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <?!= include('Style.css'); ?>
+  <style>
+    .master-editor{
+      padding:16px 26px;
+      background:var(--card, #fff);
+      height:calc(100vh - var(--top-h, 72px));
+      box-sizing:border-box;
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+    }
+    .master-toolbar{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:end;
+      margin-bottom:14px;
+      background:var(--card,#fff);
+      flex-shrink:0;
+    }
+    .master-grid-wrap{
+      flex:1;
+      overflow:auto;
+      border:1px solid var(--line,#dde4ea);
+      border-radius:8px;
+      min-height:0;
+    }
+    table.master-tab{border-collapse:separate;border-spacing:0;width:100%;min-width:600px;table-layout:auto;}
+    table.master-tab th,table.master-tab td{border-right:1px solid var(--line,#dde4ea);border-bottom:1px solid var(--line,#dde4ea);padding:0;background:#fff;}
+    /* First two columns (Category/HEAD) stay at a fixed width, since sticky
+       positioning needs a predictable size to freeze correctly */
+    table.master-tab th:first-child,table.master-tab td:first-child{width:140px;min-width:140px;max-width:140px;}
+    table.master-tab th:nth-child(2),table.master-tab td:nth-child(2){width:220px;min-width:220px;max-width:220px;}
+    /* Variant columns size to their content (e.g. "PAYMENT ON PROFORMA" widens
+       its column), with a sensible floor so an empty new row/column isn't collapsed */
+    table.master-tab td input,table.master-tab td select{white-space:nowrap;}
+    table.master-tab thead th{
+      background:var(--primary-lighter,#eaf1f5);
+      padding:0;
+      position:sticky;
+      top:0;
+      z-index:4;
+      box-shadow:0 1px 0 var(--line,#dde4ea);
+      height:40px;
+    }
+    table.master-tab thead th input{
+      width:calc(100% - 24px);
+      box-sizing:border-box;
+      border:none;
+      padding:9px 6px;
+      font-size:13px;
+      background:transparent;
+      white-space:nowrap;
+      min-width:90px;
+    }
+    table.master-tab thead th input::placeholder{
+      color:var(--primary-dark,#3d5d6e);
+      font-style:italic;
+      font-weight:500;
+    }
+    table.master-tab thead th input:placeholder-shown{
+      background:#fff9db;
+      border:1.5px solid #f0c419;
+      border-radius:5px;
+    }
+    table.master-tab thead th input:not(:placeholder-shown){
+      background:#fff;
+    }
+    /* Freeze Category and HEAD columns so they stay visible while scrolling
+       horizontally through many variant columns (e.g. AIR_BUBBLE's 9 codes) */
+    table.master-tab th:first-child,table.master-tab td:first-child{
+      position:sticky;
+      left:0;
+      z-index:2;
+      box-shadow:1px 0 0 var(--line,#dde4ea);
+    }
+    table.master-tab th:nth-child(2),table.master-tab td:nth-child(2){
+      position:sticky;
+      left:140px;
+      z-index:2;
+      box-shadow:1px 0 0 var(--line,#dde4ea);
+    }
+    table.master-tab thead th:first-child,table.master-tab thead th:nth-child(2){
+      z-index:5; /* stays above both the sticky header row AND the sticky columns */
+      background:var(--primary-lighter,#eaf1f5);
+    }
+    table.master-tab td input,table.master-tab td select{width:100%;min-width:110px;box-sizing:border-box;border:none;padding:9px 6px;font-size:13px;background:transparent;display:block;height:100%;}
+    table.master-tab td:nth-child(2) input,table.master-tab td:nth-child(2) select{min-width:190px;}
+    table.master-tab td input:focus,table.master-tab td select:focus{outline:2px solid var(--primary,#567c8e);outline-offset:-2px;background:#fff;}
+    .master-col-del{position:absolute;top:2px;right:2px;background:#dc2626;color:#fff;border:none;border-radius:50%;width:16px;height:16px;font-size:10px;line-height:1;cursor:pointer;}
+    table.master-tab th:last-child,table.master-tab td:last-child{width:52px;}
+    .master-row-del{
+      background:#fff;
+      color:#dc2626;
+      border:1.5px solid #dc2626;
+      border-radius:6px;
+      width:32px;
+      height:32px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      font-size:14px;
+      margin:4px auto;
+      transition:.15s;
+    }
+    .master-row-del:hover{background:#dc2626;color:#fff;}
+    .master-head-cell{font-weight:700;background:var(--primary-lighter,#eaf1f5);}
+    .master-btn{
+      background:var(--primary-darker,#2c4452);
+      color:#fff;
+      padding:9px 16px;
+      border-radius:7px;
+      font-size:14px;
+      font-weight:700;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      border:1px solid var(--primary-darker,#2c4452);
+      cursor:pointer;
+      transition:.15s;
+    }
+    .master-btn:hover{background:var(--primary-dark,#3d5d6e);}
+    .master-btn.danger{background:#fff;color:#dc2626;border-color:#dc2626;}
+    .master-btn.danger:hover{background:#fee2e2;}
+  </style>
+</head>
+
+<body>
+
+  <div id="loginScreen" style="display:none;position:fixed;inset:0;background:linear-gradient(135deg,#2c4452,#567c8e);z-index:9999;display:flex;align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:14px;padding:36px 32px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+      <div style="text-align:center;margin-bottom:22px;">
+        <div style="font-size:28px;font-weight:800;color:#2c4452;">🔒 Sign In</div>
+        <div style="font-size:13px;color:#7a8896;margin-top:4px;">Price Calculator — Vivek Industries</div>
+      </div>
+      <div id="loginError" style="display:none;background:#fee2e2;color:#dc2626;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:14px;"></div>
+      <div style="margin-bottom:14px;">
+        <label style="display:block;font-size:12px;font-weight:700;color:#567c8e;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Email or User ID</label>
+        <input id="loginIdentifier" type="text" placeholder="e.g. you@vivekindustries.biz or U001" style="width:100%;padding:11px 13px;border:1.5px solid #dde4ea;border-radius:8px;font-size:15px;" />
+      </div>
+      <div style="margin-bottom:18px;">
+        <label style="display:block;font-size:12px;font-weight:700;color:#567c8e;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Password</label>
+        <input id="loginPassword" type="password" placeholder="Password" style="width:100%;padding:11px 13px;border:1.5px solid #dde4ea;border-radius:8px;font-size:15px;" />
+      </div>
+      <button id="loginBtn" onclick="doLogin()" style="width:100%;padding:12px;background:linear-gradient(135deg,#3d5d6e,#567c8e);color:#fff;border-radius:8px;font-weight:700;font-size:15px;letter-spacing:.3px;">Sign In</button>
+    </div>
+  </div>
+
+  <div id="sessionChecking" style="position:fixed;inset:0;background:#f2f2f2;z-index:9998;display:flex;align-items:center;justify-content:center;">
+    <div class="spinner"></div>
+  </div>
+
+  <header class="topbar" id="topbarEl" style="display:none">
+    <div class="brand">
+      <img class="brand-logo-img" src="https://vivekindustries.biz/wp-content/uploads/2025/02/vivaan-Logo-2.png"
+        alt="Vivaan" />
+      <div class="brand-divider"></div>
+      <div class="brand-text">
+        <div class="b1">VIVEK INDUSTRIES — PEERLESS PACKAGING SOLUTIONS</div>
+        <div class="b2">PRICE CALCULATOR</div>
+      </div>
+    </div>
+    <div class="topbar-spacer"></div>
+    <div class="clock">📅 <span id="clock">—</span></div>
+    <div class="role-pill" id="rolePill">…</div>
+    <button class="topbar-btn" onclick="loadInitial(true)">↻ Refresh</button>
+    <button class="topbar-btn" id="masterEditorBtn" onclick="openMasterEditor()" style="display:none">🛠 Manage Master</button>
+    <button class="topbar-btn" id="logoutBtn" onclick="doLogout()">🚪 Logout</button>
+  </header>
+
+  <div class="master-editor" id="masterEditorSection" style="display:none">
+    <div class="master-toolbar" style="position:static;">
+      <div class="field" style="min-width:220px">
+        <label>Pricing Sheet</label>
+        <select id="masterSheetSelect" onchange="onMasterSheetChange()"></select>
+      </div>
+      <button class="master-btn" onclick="addMasterRow()">➕ Add Row</button>
+      <button class="master-btn" onclick="addMasterColumn()">➕ Add Column</button>
+      <button class="master-btn danger" onclick="discardMasterChanges()">↩ Discard Changes</button>
+      <button class="gen-btn" onclick="saveMasterGrid()">💾 Save Changes</button>
+      <button class="master-btn danger" onclick="closeMasterEditor()">✖ Close</button>
+    </div>
+    <div class="master-grid-wrap">
+      <table class="master-tab" id="masterGridTable"></table>
+    </div>
+  </div>
+
+  <main class="main" id="mainView" style="display:none">
+    <div class="input-bar">
+      <div class="field">
+        <label>Product</label>
+        <div class="combo" id="prodCombo">
+          <input type="text" id="prodInput" autocomplete="off" placeholder="Type SKU, name, identity, or alias…" />
+          <div class="combo-drop" id="prodDrop"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Party (optional)</label>
+        <div class="combo" id="partyCombo">
+          <input type="text" id="partyInput" autocomplete="off" placeholder="Type party name…" />
+          <div class="combo-drop" id="partyDrop"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label id="qtyLabel">Quantity</label>
+        <input type="number" id="qtyInput" min="0" step="any" placeholder="0" />
+      </div>
+      <div class="field">
+        <label>Payment Terms</label>
+        <select id="payInput" disabled>
+          <option value="">— Pick a product first —</option>
+        </select>
+      </div>
+      <button class="gen-btn" id="genBtn" onclick="runCalc()">⚡ Generate Rate</button>
+      <button class="add-btn" id="addBtn" onclick="addToCart()"
+        title="Calculate and add this product to the quotation">➕ Add to Quotation</button>
+    </div>
+
+    <div class="extras-bar" id="extrasBar" hidden>
+      <div class="extras-label">
+        <span class="extras-icon">⚙️</span>
+        <span>Required for <span id="extrasCat">this category</span>:</span>
+      </div>
+      <div class="extras-fields" id="extrasFields"></div>
+    </div>
+
+    <div class="empty-hero" id="emptyHero">
+      <div class="icon">💎</div>
+      <h2>Generate a price quote</h2>
+      <p>Pick a product (and optionally a party), enter quantity and payment term, then click Generate Rate.</p>
+    </div>
+
+    <div id="result" style="display:none">
+      <div class="grid hero-grid">
+        <div class="card col-2 specs-col">
+          <div class="spec-mini">
+            <div class="spec-mini-l">Category</div>
+            <div class="spec-mini-v" id="pCat2">—</div>
+          </div>
+          <div class="spec-mini">
+            <div class="spec-mini-l">Sub-Category</div>
+            <div class="spec-mini-v" id="pSub2">—</div>
+          </div>
+          <div class="spec-big">
+            <div class="spec-big-l">Variant</div>
+            <div class="spec-big-v" id="pVar2">—</div>
+          </div>
+          <div class="spec-big stock-block">
+            <div class="spec-big-l">Current Stock</div>
+            <div class="spec-big-v" id="pStock2">—</div>
+          </div>
+          <div class="spec-big">
+            <div class="spec-big-l">Reorder Point</div>
+            <div class="spec-big-v" id="pReorder">—</div>
+          </div>
+        </div>
+
+        <div class="card col-7 hero-col">
+          <div class="prod-photos-big" id="prodPhotos"></div>
+          <div class="prod-name-big" id="pName">—</div>
+          <div class="prod-sku-line" id="pSku">—</div>
+          <div class="prod-tally-alias" id="pTallyAlias" style="display:none"></div>
+        </div>
+
+        <div class="card col-3 buildup-col admin-only" id="buildupCard">
+          <h3><span class="acc"></span> Rate Build-Up</h3>
+          <div id="buildupBody">
+            <div class="buildup-empty">Generate a rate to see the calculation steps.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:14px">
+        <div class="card col-12" id="rateCard">
+          <h3><span class="acc"></span> Calculated Selling Rate</h3>
+          <div id="rateBody"></div>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:14px">
+        <div class="card col-6" id="salesCard">
+          <h3><span class="acc"></span> <span id="salesTitle">Last 3 Sales of this SKU</span></h3>
+          <div id="salesBody"></div>
+        </div>
+        <div class="card col-6 admin-only" id="purchaseCard">
+          <h3><span class="acc"></span> Last 3 Purchases of this SKU</h3>
+          <div id="purchaseBody"></div>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:14px" id="partyArea" hidden>
+        <div class="card col-12 party-card">
+          <div class="ph">
+            <div>
+              <div class="pn" id="partyName">—</div>
+              <div style="font-size:14px;color:var(--dim);margin-top:2px" id="partyAddr">—</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+              <span class="pmobile" id="partyMobile">📞 —</span>
+              <div class="date-filter">
+                <span>From</span><input type="date" id="dfFrom" />
+                <span>To</span><input type="date" id="dfTo" />
+                <button onclick="reloadPartyStats()">Apply</button>
+              </div>
+            </div>
+          </div>
+          <div class="party-grid">
+            <div class="party-cell">
+              <div class="l">Avg. Order Size</div>
+              <div class="v" id="paAvg">—</div>
+            </div>
+            <div class="party-cell">
+              <div class="l">Order Frequency</div>
+              <div class="v" id="paFreq">—</div>
+            </div>
+            <div class="party-cell">
+              <div class="l">Last Order</div>
+              <div class="v" id="paLast">—</div>
+            </div>
+            <div class="party-cell">
+              <div class="l">Payment Terms</div>
+              <div class="v" id="paPay">—</div>
+            </div>
+            <div class="party-cell">
+              <div class="l">Delivery Terms</div>
+              <div class="v" id="paDel">—</div>
+            </div>
+            <div class="party-cell">
+              <div class="l">Email</div>
+              <div class="v" id="paEmail">—</div>
+            </div>
+            <div class="party-cell full">
+              <div class="l">Remarks</div>
+              <div class="v" id="paRem">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast-stack" id="toastStack"></div>
+  <div class="loader-overlay" id="loader">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- FLOATING CART BUTTON -->
+  <button class="cart-fab" id="cartFab" onclick="openCartModal()" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+      stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="9" cy="21" r="1" />
+      <circle cx="20" cy="21" r="1" />
+      <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6" />
+    </svg>
+    <span class="cart-fab-label">Quotation</span>
+    <span class="cart-fab-badge" id="cartFabBadge">0</span>
+  </button>
+
+  <!-- CART MODAL -->
+  <div class="qt-modal-overlay" id="cartModalOverlay">
+    <div class="qt-modal cart-modal" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
+      <div class="qt-modal-header">
+        <div>
+          <h3 id="cartModalTitle">🛒 Quotation Items</h3>
+          <div class="qt-no-badge" id="cartModalSub">—</div>
+        </div>
+        <button class="qt-modal-close" onclick="closeCartModal()" aria-label="Close">✕</button>
+      </div>
+      <div class="qt-modal-body">
+        <div class="cart-term-banner" id="cartTermBanner" hidden></div>
+        <div class="cart-wrap">
+          <table class="htab cart-tab" id="cartTable"></table>
+        </div>
+        <div class="cart-totals" id="cartTotals"></div>
+      </div>
+      <div class="qt-modal-footer">
+        <button class="qt-btn secondary" onclick="clearCart()">🗑 Clear All</button>
+        <button class="qt-btn secondary" onclick="closeCartModal()">Add More Products</button>
+        <button class="send-qt-btn" id="cartSendBtn" style="margin-top:0" onclick="closeCartModal();openSendQuotation();">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 2L11 13" />
+            <path d="M22 2L15 22 11 13 2 9l20-7z" />
+          </svg>
+          <span id="cartSendBtnLabel">Send Quotation</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUOTATION MODAL -->
+  <div class="qt-modal-overlay" id="qtModalOverlay">
+    <div class="qt-modal" role="dialog" aria-modal="true" aria-labelledby="qtModalTitle">
+      <div class="qt-modal-header">
+        <div>
+          <h3 id="qtModalTitle">📄 Send Quotation</h3>
+          <div class="qt-no-badge" id="qtModalNo">—</div>
+        </div>
+        <button class="qt-modal-close" onclick="closeQtModal()" aria-label="Close">✕</button>
+      </div>
+      <div class="qt-modal-body">
+        <!-- No email warning -->
+        <div class="qt-no-email-warn" id="qtNoEmailWarn" style="display:none;">
+          ⚠️ No email address found for this party in the backend sheet. You can still
+          <strong>Preview &amp; Download PDF</strong>. To enable sending, please add the client email in
+          <strong>MASTER_CLIENTS</strong>.
+        </div>
+        <!-- Summary -->
+        <div class="qt-summary-box" id="qtSummaryBox"></div>
+
+        <!-- Manual party block (shown only when no party is selected) -->
+        <div id="qtManualParty" style="display:none;">
+          <div class="qt-manual-head">
+            👤 No party selected — enter the customer details for this quotation
+          </div>
+          <div class="qt-field-group">
+            <label>Customer / Party Name <span style="color:#B12704">*</span></label>
+            <input type="text" id="qtmName" placeholder="e.g. Sharma Packaging Pvt Ltd" autocomplete="off" />
+          </div>
+          <div class="qt-field-group">
+            <label>Billing Address</label>
+            <input type="text" id="qtmAddress" placeholder="Street, area, city — PIN" autocomplete="off" />
+          </div>
+          <div class="qt-two-col">
+            <div class="qt-field-group">
+              <label>GSTIN</label>
+              <input type="text" id="qtmGST" placeholder="36XXXXX0000X1ZX" autocomplete="off" />
+            </div>
+            <div class="qt-field-group">
+              <label>Contact Number</label>
+              <input type="text" id="qtmMobile" placeholder="+91 …" autocomplete="off" />
+            </div>
+          </div>
+          <div class="qt-field-group">
+            <label>Delivery / Transport Terms</label>
+            <input type="text" id="qtmTransport" placeholder="e.g. Ex-works, To-pay, Freight paid" autocomplete="off" />
+          </div>
+        </div>
+
+        <!-- Buyer tax details — always editable; prefilled from party record when available -->
+        <div class="qt-two-col">
+          <div class="qt-field-group">
+            <label>Buyer GSTIN</label>
+            <input type="text" id="qtGSTIN" placeholder="e.g. 36AAAAA0000A1Z5" autocomplete="off" />
+          </div>
+          <div class="qt-field-group">
+            <label>State Name</label>
+            <input type="text" id="qtStateName" placeholder="e.g. Telangana" autocomplete="off" />
+          </div>
+        </div>
+        <div class="qt-field-group">
+          <label>State Code</label>
+          <input type="text" id="qtStateCode" placeholder="e.g. 36" autocomplete="off" style="max-width:120px;" />
+        </div>
+
+        <!-- Fields -->
+        <div class="qt-field-group">
+          <label>Validity</label>
+          <select id="qtValidity">
+            <option value="7">7 Days</option>
+            <option value="15">15 Days</option>
+            <option value="30">30 Days</option>
+            <option value="45">45 Days</option>
+          </select>
+        </div>
+        <div class="qt-field-group">
+          <label>Party Email</label>
+          <input type="email" id="qtEmail" placeholder="Fetched from backend..." />
+        </div>
+      </div>
+      <div class="qt-modal-footer">
+        <button class="qt-btn secondary" onclick="closeQtModal()">Cancel</button>
+        <button class="qt-btn preview" id="qtPreviewBtn" onclick="doPreviewQuotation()">
+          <span id="qtPreviewSpinner" style="display:none;"><span class="qt-spinner"></span></span>
+          Preview PDF
+        </button>
+        <button class="qt-btn send" id="qtSendBtn" onclick="doSendQuotation()">
+          <span id="qtSendSpinner" style="display:none;"><span class="qt-spinner"></span></span>
+          <span id="qtSendBtnLabel">Send via Email</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox-overlay" id="lightboxOverlay">
+    <button class="lightbox-close" onclick="closeLightbox()" aria-label="Close">✕</button>
+    <button class="lightbox-arrow prev" id="lbPrev" onclick="lbNav(-1)" aria-label="Previous">‹</button>
+    <img class="lightbox-img" id="lightboxImg" src="" alt="Product photo" />
+    <button class="lightbox-arrow next" id="lbNext" onclick="lbNav(1)" aria-label="Next">›</button>
+    <div class="lightbox-counter" id="lbCounter">1 / 1</div>
+  </div>
+
+  <script>
+    // Captured server-side in doGet(e) — survives Apps Script's own OAuth-consent
+    // URL rewrite, which strips ?sso=... before client JS ever sees window.location.
+    const INITIAL_SSO_TOKEN = <?!= JSON.stringify(initialSsoToken || '') ?>;
+    const STATE = { user: { role: 'staff', isAdmin: false, email: '' }, products: [], parties: [], selProduct: null, selParty: null, partyDateFrom: '2025-04-01', partyDateTo: '', extras: {}, cart: [], lineSeq: 0, master: { sheetName: '', grid: [], dirty: false }, sessionToken: null };
+
+    function updateLogoutVisibility() {
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (!logoutBtn) return;
+      const viaSso = (localStorage.getItem('pc_session_via_sso') === '1');
+      logoutBtn.style.display = viaSso ? 'none' : '';
+    }
+
+    function showApp() {
+      document.getElementById('sessionChecking').style.display = 'none';
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('topbarEl').style.display = '';
+      document.getElementById('mainView').style.display = '';
+      updateLogoutVisibility();
+      loadInitial();
+    }
+
+    function showLogin(errorMsg) {
+      document.getElementById('sessionChecking').style.display = 'none';
+      document.getElementById('topbarEl').style.display = 'none';
+      document.getElementById('mainView').style.display = 'none';
+      document.getElementById('loginScreen').style.display = 'flex';
+      if (errorMsg) {
+        const el = document.getElementById('loginError');
+        el.textContent = errorMsg;
+        el.style.display = 'block';
+      }
+    }
+
+    function doLogin() {
+      const id = document.getElementById('loginIdentifier').value.trim();
+      const pw = document.getElementById('loginPassword').value;
+      if (!id || !pw) { showLogin('Please enter both fields.'); return; }
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true; btn.textContent = 'Signing in…';
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false; btn.textContent = 'Sign In';
+          if (!res.ok) { showLogin(res.error); return; }
+          STATE.sessionToken = res.sessionToken;
+          STATE.viaSso = false;
+          localStorage.setItem('pc_session_token', res.sessionToken);
+          localStorage.setItem('pc_session_via_sso', '0');
+          showApp();
+        })
+        .withFailureHandler(err => { btn.disabled = false; btn.textContent = 'Sign In'; showLogin('Login failed: ' + err.message); })
+        .loginWithCredentials(id, pw);
+    }
+
+    function doLogout() {
+      google.script.run.logout(STATE.sessionToken);
+      localStorage.removeItem('pc_session_token');
+      localStorage.removeItem('pc_session_via_sso');
+      STATE.sessionToken = null;
+      showLogin();
+    }
+
+    function initAuth() {
+      // A fresh Hub launch (URL carries ?sso=...) must always win over any stale
+      // stored session from a previous visit — otherwise an old manually-logged-in
+      // session (viaSso=0) lingers and incorrectly shows the Logout button.
+      if (INITIAL_SSO_TOKEN) {
+        localStorage.removeItem('pc_session_token');
+        localStorage.removeItem('pc_session_via_sso');
+        initAuthFromUrlOrLogin();
+        return;
+      }
+      // Check for an existing valid session first — a page reload should never
+      // re-attempt a login with an already-used SSO token.
+      const storedFirst = localStorage.getItem('pc_session_token');
+      if (storedFirst) {
+        google.script.run
+          .withSuccessHandler(res => {
+            if (res.ok) { STATE.sessionToken = storedFirst; STATE.viaSso = (localStorage.getItem('pc_session_via_sso') === '1'); showApp(); }
+            else { localStorage.removeItem('pc_session_token'); localStorage.removeItem('pc_session_via_sso'); initAuthFromUrlOrLogin(); }
+          })
+          .withFailureHandler(() => { localStorage.removeItem('pc_session_token'); localStorage.removeItem('pc_session_via_sso'); initAuthFromUrlOrLogin(); })
+          .validateSession(storedFirst);
+        return;
+      }
+      initAuthFromUrlOrLogin();
+    }
+
+    function initAuthFromUrlOrLogin() {
+      // Use the server-captured token (survives Apps Script's URL rewrite) instead
+      // of reading window.location.search, which is unreliable here.
+      const ssoToken = INITIAL_SSO_TOKEN;
+      if (ssoToken) {
+        google.script.run
+          .withSuccessHandler(res => {
+            if (res.ok) {
+              STATE.sessionToken = res.sessionToken;
+              STATE.viaSso = true;
+              localStorage.setItem('pc_session_token', res.sessionToken);
+              localStorage.setItem('pc_session_via_sso', '1');
+              history.replaceState({}, '', window.location.pathname); // strip ?sso= from URL
+              showApp();
+            } else {
+              showLogin(res.error);
+            }
+          })
+          .withFailureHandler(err => showLogin('Login failed: ' + err.message))
+          .loginWithSsoToken(ssoToken);
+        return;
+      }
+      showLogin();
+    }
+    const MASTER_CATEGORY_OPTIONS = ['Price', 'Payment Term', 'Discount', 'Master'];
+    const GST_PCT = 18;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      STATE.partyDateTo = new Date().toISOString().slice(0, 10);
+      startClock();
+      initAuth();
+      bindCombo('prod', () => STATE.products,
+        p => `${p.sku} · ${p.name}`,
+        p => (p.tallyAlias || '') + (p.categoryMain ? ' · ' + p.categoryMain : ''),
+        (p, query) => { const q = query.toLowerCase(); return [p.sku, p.name, p.identity1, p.identity2, p.tallyAlias].some(v => String(v || '').toLowerCase().includes(q)); },
+        p => {
+          STATE.selProduct = p; STATE.extras = {};
+          // FIX: clear extras bar immediately on product switch
+          document.getElementById('extrasBar').hidden = true;
+          document.getElementById('extrasFields').innerHTML = '';
+          document.getElementById('prodInput').value = p.sku + ' · ' + p.name;
+          const isBOPP = (p.categoryMain || '').toUpperCase().indexOf('BOPP') >= 0;
+          const requiresQty = requiresMandatoryQty(p);
+          document.getElementById('qtyLabel').textContent = (isBOPP ? 'Quantity (Carton Boxes)' : 'Quantity') + (requiresQty ? ' *' : '');
+          setAddEnabled(false);
+          // Disable immediately — extras/payment-terms are still loading from the
+          // server, so we don't yet know if this product has required fields.
+          document.getElementById('genBtn').disabled = true;
+          document.getElementById('addBtn').disabled = true;
+          applyTermMode(); loadExtras(p.sku);
+          if (requiresQty) toast('This PRINTED product requires a quantity — no rate chart available for it', 'success');
+        });
+      bindCombo('party', () => STATE.parties,
+        p => p.name, p => p.mobile || '',
+        (p, query) => String(p.name || '').toLowerCase().includes(query.toLowerCase()),
+        p => { onPartyChanged(p); });
+      document.getElementById('partyInput').addEventListener('input', e => { if (!e.target.value) onPartyChanged(null); });
+      document.getElementById('prodInput').addEventListener('input', e => { if (!e.target.value) STATE.selProduct = null; });
+      ['prodInput', 'partyInput', 'qtyInput', 'payInput'].forEach(id => {
+        document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter' && !document.querySelector('.combo.open')) runCalc(); });
+      });
+    });
+
+    function startClock() {
+      const el = document.getElementById('clock');
+      const tick = () => { const d = new Date(); el.textContent = d.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }) + ' · ' + d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false }); };
+      tick(); setInterval(tick, 60000);
+    }
+
+    function bindCombo(prefix, getList, mainText, subText, matchFn, onPick) {
+      const wrap = document.getElementById(prefix + 'Combo');
+      const input = document.getElementById(prefix + 'Input');
+      const drop = document.getElementById(prefix + 'Drop');
+      let activeIdx = -1; let items = []; let renderTimer = null;
+      function score(it, query) { if (!query) return 1; const q = query.toLowerCase().trim(); const fields = [mainText(it), subText(it)].concat([it.sku, it.name, it.identity1, it.identity2, it.tallyAlias].filter(Boolean)); const combined = fields.join(' ').toLowerCase(); if (combined.startsWith(q)) return 0.99; const words = q.split(/\s+/).filter(Boolean); if (words.length > 1 && words.every(w => combined.includes(w))) return 0.85; if (combined.includes(q)) return 0.7; if (words.some(w => combined.includes(w))) return 0.4; return 0; }
+      const ITEM_H = 54; const BUFFER = 10; let scrollTop = 0;
+      function renderItems(query) { const all = getList() || []; if (query && query.trim()) { const scored = all.map(it => ({ it, s: score(it, query) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s); items = scored.map(x => x.it); } else { items = all; } activeIdx = items.length ? 0 : -1; renderVirtual(); }
+      function renderVirtual() {
+        if (!items.length) { drop.innerHTML = '<div class="combo-empty">No matches found</div>'; return; } const total = items.length; const totalH = total * ITEM_H; const visH = drop.clientHeight || 320; const start = Math.max(0, Math.floor(scrollTop / ITEM_H) - BUFFER); const end = Math.min(total, Math.ceil((scrollTop + visH) / ITEM_H) + BUFFER); let html = `<div style="height:${totalH}px;position:relative">`; for (let i = start; i < end; i++) {
+          const it = items[i]; const top = i * ITEM_H; const sub = subText(it); const subParts = sub ? sub.split('·').map(s => s.trim()).filter(Boolean) : []; const subDisplay = subParts.length ? subParts[subParts.length - 1] : '';
+          html += `<div class="combo-item${i === activeIdx ? ' active' : ''}" data-i="${i}" style="position:absolute;top:${top}px;left:0;right:0;box-sizing:border-box;"><div class="ci-1">${esc(mainText(it))}</div>${subDisplay ? `<div class="ci-2">${esc(subDisplay)}</div>` : ''}</div>`;
+        } html += '</div>'; drop.innerHTML = html; attachItemListeners();
+        // Keep the element's real scroll offset in sync with the rendered window,
+        // otherwise the visible area can land on unrendered (blank) space.
+        if (Math.abs(drop.scrollTop - scrollTop) > 1) {
+          if (scrollTop === 0) { drop.scrollTop = 0; }
+          else { scrollTop = drop.scrollTop; renderVirtual(); }
+        }
+      }
+      function attachItemListeners() { drop.querySelectorAll('.combo-item').forEach(el => { el.addEventListener('mousedown', ev => { ev.preventDefault(); onPick(items[Number(el.dataset.i)]); wrap.classList.remove('open'); }); }); }
+      drop.addEventListener('scroll', () => { scrollTop = drop.scrollTop; renderVirtual(); });
+      function render(query) { clearTimeout(renderTimer); const delay = query ? 80 : 0; renderTimer = setTimeout(() => renderItems(query), delay); }
+      function resetScroll() { scrollTop = 0; drop.scrollTop = 0; }
+      input.addEventListener('click', () => { input.select(); resetScroll(); wrap.classList.add('open'); render(input.value); });
+      input.addEventListener('focus', () => { resetScroll(); wrap.classList.add('open'); render(input.value); });
+      input.addEventListener('input', () => { resetScroll(); wrap.classList.add('open'); render(input.value); });
+      input.addEventListener('keydown', e => { if (!wrap.classList.contains('open')) return; if (e.key === 'ArrowDown') { e.preventDefault(); activeIdx = Math.min(activeIdx + 1, items.length - 1); renderVirtual(); scrollToActive(); } else if (e.key === 'ArrowUp') { e.preventDefault(); activeIdx = Math.max(activeIdx - 1, 0); renderVirtual(); scrollToActive(); } else if (e.key === 'Enter' && activeIdx >= 0 && items[activeIdx]) { e.preventDefault(); onPick(items[activeIdx]); wrap.classList.remove('open'); } else if (e.key === 'Escape') { wrap.classList.remove('open'); } });
+      document.addEventListener('mousedown', e => { if (!wrap.contains(e.target)) wrap.classList.remove('open'); });
+      function scrollToActive() { if (activeIdx < 0) return; const targetTop = activeIdx * ITEM_H; const visH = drop.clientHeight || 320; if (targetTop < scrollTop) { drop.scrollTop = targetTop; scrollTop = targetTop; } else if (targetTop + ITEM_H > scrollTop + visH) { drop.scrollTop = targetTop + ITEM_H - visH; scrollTop = drop.scrollTop; } }
+    }
+
+    // FIX: fetch products in chunks — the full ~2000-item array fails silently
+    // over google.script.run on this deployment, but smaller chunks succeed.
+    // FIX: progressive loading — pushes each chunk into STATE.products as soon as it
+    // arrives, instead of waiting for the whole array. The combo box already reads
+    // STATE.products live on every render, so the dropdown fills in incrementally.
+    function loadProductsChunked(onProgress) {
+      const CHUNK_SIZE = 300;
+      const all = [];
+      function fetchChunkWithRetry(offset, attempt) {
+        attempt = attempt || 1;
+        return new Promise((resolve, reject) => {
+          google.script.run
+            .withSuccessHandler(chunk => {
+              if (!chunk) {
+                if (attempt < 3) {
+                  setTimeout(() => fetchChunkWithRetry(offset, attempt + 1).then(resolve).catch(reject), 800);
+                } else {
+                  reject(new Error('chunk at offset ' + offset + ' came back null after 3 attempts'));
+                }
+                return;
+              }
+              resolve(chunk);
+            })
+            .withFailureHandler(err => reject(err))
+            .getProductsChunk(offset, CHUNK_SIZE);
+        });
+      }
+      function fetchNext(offset) {
+        return fetchChunkWithRetry(offset).then(chunk => {
+          all.push(...chunk);
+          STATE.products = all.slice(); // FIX: update live state immediately so the UI can use it
+          if (onProgress) onProgress(all.length);
+          if (chunk.length < CHUNK_SIZE) {
+            return all; // last chunk
+          }
+          return new Promise(resolve => setTimeout(resolve, 600)).then(() => fetchNext(offset + CHUNK_SIZE));
+        });
+      }
+      return fetchNext(0);
+    }
+
+    function loadInitial(showSpinner) {
+      if (showSpinner) showLoader(true);
+      if (typeof google === 'undefined' || !google.script) { toast('Preview mode — connect via Apps Script for real data', 'error'); showLoader(false); return; }
+
+      let pending = 3;
+      let hadError = false;
+      function done() {
+        pending--;
+        if (pending === 0) {
+          showLoader(false);
+          applyRoleUI();
+          if (!hadError) toast('Loaded ' + STATE.products.length + ' items, ' + STATE.parties.length + ' parties', 'success');
+        }
+      }
+
+      google.script.run
+        .withSuccessHandler(d => {
+          if (!d || !d.user) { toast('Load failed: user info came back empty', 'error'); hadError = true; done(); return; }
+          STATE.user = d.user;
+          done();
+        })
+        .withFailureHandler(err => { toast('Load failed (user): ' + err.message, 'error'); hadError = true; done(); })
+        .bootstrap(STATE.sessionToken);
+
+      let productsUnlocked = false;
+      loadProductsChunked(count => {
+        // FIX: as soon as the first chunk lands, let the user start using the Product field
+        // and update the placeholder so they know more are still loading.
+        const prodInput = document.getElementById('prodInput');
+        if (!productsUnlocked) {
+          productsUnlocked = true;
+          done(); // unlocks loader/UI on first chunk instead of waiting for the full load
+        }
+        if (prodInput) prodInput.placeholder = 'Type SKU, name, identity, or alias… (' + count + ' loaded so far)';
+      })
+        .then(list => {
+          STATE.products = list;
+          const prodInput = document.getElementById('prodInput');
+          if (prodInput) prodInput.placeholder = 'Type SKU, name, identity, or alias…';
+          toast('All ' + STATE.products.length + ' products loaded', 'success');
+        })
+        .catch(err => {
+          toast('Some products failed to load: ' + (err && err.message ? err.message : err), 'error');
+        });
+
+      google.script.run
+        .withSuccessHandler(list => {
+          if (!list) { toast('Load failed: parties came back empty', 'error'); hadError = true; done(); return; }
+          STATE.parties = list;
+          done();
+        })
+        .withFailureHandler(err => { toast('Load failed (parties): ' + err.message, 'error'); hadError = true; done(); })
+        .getParties();
+    }
+
+    // (products loaded via chunked loader above)
+
+    function loadPaymentTerms(sku) {
+      const sel = document.getElementById('payInput'); sel.disabled = true; sel.innerHTML = '<option>Loading…</option>';
+      google.script.run
+        .withSuccessHandler(terms => { if (!terms || !terms.length) { sel.innerHTML = '<option value="">— No terms configured —</option>'; sel.disabled = true; return; } sel.innerHTML = terms.map(t => `<option ${t === 'PAYMENT ON PROFORMA' ? 'selected' : ''}>${esc(t)}</option>`).join(''); if (!terms.includes('PAYMENT ON PROFORMA')) sel.selectedIndex = 0; sel.disabled = false; })
+        .withFailureHandler(err => { sel.innerHTML = '<option value="">— Error —</option>'; sel.disabled = true; toast('Could not load payment terms: ' + err.message, 'error'); })
+        .getPaymentTerms(sku);
+    }
+
+    function loadExtras(sku) {
+      const bar = document.getElementById('extrasBar'); const fields = document.getElementById('extrasFields');
+      bar.hidden = true; fields.innerHTML = '';
+      STATE._extrasRequestSku = sku; // track latest requested SKU
+      google.script.run
+        .withSuccessHandler(list => {
+          // Ignore stale response if user already switched product
+          if (STATE._extrasRequestSku !== sku) { return; }
+          if (!list || !list.length) { bar.hidden = true; fields.innerHTML = ''; STATE.pendingExtrasRestore = null; syncGenerateButtons(); return; }
+          // Only show bar if there are actual input fields (not just display items)
+          const hasInput = list.some(x => x.type !== 'readonly_display');
+          if (!hasInput) { bar.hidden = true; fields.innerHTML = ''; STATE.pendingExtrasRestore = null; syncGenerateButtons(); return; }
+          bar.hidden = false;
+          const variantTxt = STATE.selProduct.variantType ? ` · <span class="extras-variant-tag">${esc(STATE.selProduct.variantType)}</span>` : '';
+          document.getElementById('extrasCat').innerHTML = esc(STATE.selProduct.categoryMain) + variantTxt;
+          fields.innerHTML = list.map(x => buildExtraField(x)).join('');
+          fields.querySelectorAll('input,select').forEach(el => {
+            if (el.dataset.key && el.value !== '' && el.value != null) STATE.extras[el.dataset.key] = el.value;
+            const updateState = () => { const k = el.dataset.key; let v; if (el.dataset.toggle === 'true' || el.tagName === 'SELECT' || (el.tagName === 'INPUT' && el.type !== 'number')) { v = el.value; } else { v = el.value === '' ? '' : Number(el.value); } if (v === '' || (typeof v === 'number' && isNaN(v))) delete STATE.extras[k]; else STATE.extras[k] = v; syncGenerateButtons(); };
+            el.addEventListener('input', updateState); el.addEventListener('change', updateState);
+          });
+          // Re-apply any values carried over from an edited cart line, now that
+          // the fields for this product exist in the DOM.
+          if (STATE.pendingExtrasRestore) {
+            const restore = STATE.pendingExtrasRestore;
+            STATE.pendingExtrasRestore = null;
+            Object.keys(restore).forEach(k => {
+              const el = fields.querySelector('[data-key="' + k + '"]');
+              if (!el) { STATE.extras[k] = restore[k]; return; }
+              if (el.dataset.toggle === 'true') {
+                el.value = restore[k];
+                const group = el.closest('.toggle-group');
+                if (group) {
+                  group.querySelectorAll('.toggle-opt').forEach(b => b.classList.toggle('active', b.dataset.value === String(restore[k])));
+                }
+              } else if (el.type === 'readonly_display' || el.tagName === 'DIV') {
+                // readonly display fields are locked to inventory — skip
+              } else {
+                el.value = restore[k];
+              }
+              STATE.extras[k] = restore[k];
+            });
+          }
+          syncGenerateButtons();
+          fields.querySelectorAll('.toggle-group').forEach(group => { const hidden = group.querySelector('input[type="hidden"]'); group.querySelectorAll('.toggle-opt').forEach(btn => { btn.addEventListener('click', () => { group.querySelectorAll('.toggle-opt').forEach(b => b.classList.remove('active')); btn.classList.add('active'); hidden.value = btn.dataset.value; STATE.extras[hidden.dataset.key] = btn.dataset.value; syncGenerateButtons(); }); }); });
+          fields.querySelectorAll('.info-btn').forEach(btn => { btn.addEventListener('click', e => { e.stopPropagation(); const key = btn.dataset.for; document.querySelectorAll('.info-pop.open').forEach(p => { if (p.dataset.for !== key) p.classList.remove('open'); }); const pop = fields.querySelector('.info-pop[data-for="' + key + '"]'); if (pop) pop.classList.toggle('open'); }); });
+          document.addEventListener('click', closeAllInfoPops);
+        })
+        .withFailureHandler(err => { if (STATE._extrasRequestSku !== sku) return; bar.hidden = true; fields.innerHTML = ''; toast('Could not load extras: ' + err.message, 'error'); })
+        .getExtraInputs(sku);
+    }
+
+    function buildExtraField(x) {
+      const reqStar = x.required ? '<span class="req">*</span>' : '';
+      const hint = x.hint ? `<span class="hint">${esc(x.hint)}</span>` : '';
+      const infoBtn = x.info ? `<button class="info-btn" type="button" data-for="${esc(x.key)}" title="More info">i</button>` : '';
+      const infoPop = x.info ? `<div class="info-pop" data-for="${esc(x.key)}">${x.info}</div>` : '';
+      let control;
+      if (x.type === 'select') { const opts = (x.options || []).map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join(''); const def = x.defaultValue ? `<option value="${esc(x.defaultValue)}" selected>${esc(x.defaultValue)}</option>` : ''; const optsWithoutDef = (x.options || []).filter(o => o !== x.defaultValue).map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join(''); if (x.defaultValue) { control = `<select id="extra_${esc(x.key)}" data-key="${esc(x.key)}" data-required="${x.required}">${def}${optsWithoutDef}</select>`; } else { control = `<select id="extra_${esc(x.key)}" data-key="${esc(x.key)}" data-required="${x.required}"><option value="">— Select —</option>${opts}</select>`; } }
+      else if (x.type === 'select_with_typing') { const listId = 'extralist_' + x.key; const opts = (x.options || []).map(o => `<option value="${esc(o)}"></option>`).join(''); const def = x.defaultValue || ''; control = `<input type="text" id="extra_${esc(x.key)}" data-key="${esc(x.key)}" data-required="${x.required}" list="${esc(listId)}" autocomplete="off" placeholder="Type or pick…" value="${esc(def)}" /><datalist id="${esc(listId)}">${opts}</datalist>`; }
+      else if (x.type === 'toggle') { const opts = (x.options || ['Yes', 'No']); const def = x.defaultValue || opts[0]; control = `<div class="toggle-group" data-key="${esc(x.key)}" data-required="${x.required}">${opts.map(o => `<button type="button" class="toggle-opt ${o === def ? 'active' : ''}" data-value="${esc(o)}">${esc(o)}</button>`).join('')}<input type="hidden" id="extra_${esc(x.key)}" data-key="${esc(x.key)}" data-required="${x.required}" data-toggle="true" value="${esc(def)}" /></div>`; }
+      else if (x.type === 'readonly_display') { const val = x.value || x.defaultValue || ''; control = `<div class="readonly-display" data-key="${esc(x.key)}">${esc(val)}</div><input type="hidden" id="extra_${esc(x.key)}" data-key="${esc(x.key)}" data-required="false" value="${esc(val)}" />`; }
+      else if (x.type === 'number') { control = `<input type="number" id="extra_${esc(x.key)}" min="0" step="any" placeholder="${esc(x.placeholder || '0')}" data-key="${esc(x.key)}" data-required="${x.required}" />`; }
+      else { control = `<input type="number" id="extra_${esc(x.key)}" min="0" step="any" placeholder="₹ 0" data-key="${esc(x.key)}" data-required="${x.required}" />`; }
+      return `<div class="field"><label>${esc(x.label)}${reqStar} ${hint} ${infoBtn}</label>${control}${infoPop}</div>`;
+    }
+
+    function closeAllInfoPops() { document.querySelectorAll('.info-pop.open').forEach(p => p.classList.remove('open')); }
+
+    // Disables Generate Rate / Add to Quotation whenever a required extras field
+    // (e.g. Incoming Rate) is still empty, re-enabling live as the user fills it in —
+    // instead of only validating after the button is clicked.
+    function requiredExtrasFilled() {
+      const required = document.querySelectorAll('#extrasFields [data-required="true"]');
+      for (const inp of required) {
+        if (inp.classList && inp.classList.contains('toggle-group')) continue;
+        const v = inp.value;
+        const isEmpty = v === '' || v == null;
+        const isToggle = inp.dataset && inp.dataset.toggle === 'true';
+        const isNumberInput = inp.tagName === 'INPUT' && !isToggle && inp.type === 'number';
+        const isInvalidNumber = isNumberInput && (Number(v) <= 0 || isNaN(Number(v)));
+        if (isEmpty || isInvalidNumber) return false;
+      }
+      return true;
+    }
+
+    function syncGenerateButtons() {
+      const ok = !STATE.selProduct || requiredExtrasFilled();
+      const genBtn = document.getElementById('genBtn');
+      const addBtn = document.getElementById('addBtn');
+      if (genBtn) genBtn.disabled = !ok;
+      if (addBtn) addBtn.disabled = !ok;
+    }
+
+    function applyRoleUI() {
+      const pill = document.getElementById('rolePill'); pill.textContent = STATE.user.role; pill.classList.toggle('admin', STATE.user.isAdmin);
+      const masterBtn = document.getElementById('masterEditorBtn'); if (masterBtn) masterBtn.style.display = STATE.user.isAdmin ? '' : 'none';
+      const perm = (STATE.user && STATE.user.permissions) || {}; const allow = (key) => (perm[key] !== false);
+      const hideById = (id, cond) => { const el = document.getElementById(id); if (el) el.style.display = cond ? '' : 'none'; };
+      hideById('salesCard', allow('last_3_sales')); hideById('purchaseCard', STATE.user.isAdmin || allow('last_3_purchases')); hideById('buildupCard', allow('rate_buildup')); hideById('partyArea', allow('party_history_section'));
+      const body = document.body;
+      body.dataset.permCurrentStock = allow('current_stock') ? '1' : '0'; body.dataset.permLast3Sales = allow('last_3_sales') ? '1' : '0'; body.dataset.permLast3SalesParty = allow('last_3_sales_to_party') ? '1' : '0'; body.dataset.permLast3Purchases = allow('last_3_purchases') ? '1' : '0'; body.dataset.permRateBuildup = allow('rate_buildup') ? '1' : '0'; body.dataset.permIncomingRate = allow('incoming_rate') ? '1' : '0'; body.dataset.permSoPoTally = allow('so_po_tally') ? '1' : '0'; body.dataset.permPhotos = allow('photos') ? '1' : '0'; body.dataset.permPackingIdentity = allow('packing_identity') ? '1' : '0'; body.dataset.permCategoryVariant = allow('category_variant') ? '1' : '0'; body.dataset.permOneTimeCard = allow('one_time_card') ? '1' : '0'; body.dataset.permPaymentTermsChange = allow('payment_terms_change') ? '1' : '0'; body.dataset.permRateOverride = allow('rate_override') ? '1' : '0'; body.dataset.permQtyChangeAfterGen = allow('qty_change_after_gen') ? '1' : '0'; body.dataset.permPartyHistory = allow('party_history_section') ? '1' : '0';
+    }
+
+    // Mandatory-quantity rule: only PRINTED products where NEW Product is blank
+    // (not "new") must have a real quantity — no 0-qty rate chart for these.
+    function requiresMandatoryQty(p) {
+      if (!p) return false;
+      const variant = String(p.variantType || '').trim().toUpperCase();
+      return variant === 'PRINTED' && !p.isNewProduct;
+    }
+
+    // ─────────────────────────────────────────────
+    // PAYMENT TERM MODE
+    // ─────────────────────────────────────────────
+    function isPartyMode() { return !!STATE.selParty; }
+
+    function applyTermMode() {
+      const sel = document.getElementById('payInput');
+      if (isPartyMode()) {
+        const t = (STATE.selParty.payment || '').trim();
+        if (t) {
+          sel.innerHTML = `<option selected>${esc(t)}</option>`;
+          sel.disabled = true;
+          sel.title = 'Locked to party terms — clear the party to choose per product.';
+        } else {
+          sel.innerHTML = '<option value="">— Party has no payment term set —</option>';
+          sel.disabled = true;
+          sel.title = 'Add a Payment Term for this party in MASTER_CLIENTS.';
+        }
+        return;
+      }
+      sel.title = '';
+      if (STATE.selProduct) loadPaymentTerms(STATE.selProduct.sku);
+      else { sel.innerHTML = '<option value="">— Pick a product first —</option>'; sel.disabled = true; }
+    }
+
+    function onPartyChanged(party) {
+      const prev = STATE.selParty;
+      const prevName = prev ? prev.name : '';
+      const nextName = party ? party.name : '';
+      if (prevName === nextName) return;
+
+      if (STATE.cart.length) {
+        const label = party ? `"${party.name}" (party payment terms)` : 'no party (per-product payment terms)';
+        if (!confirm(`You have ${STATE.cart.length} item(s) in the quotation.\n\nSwitching to ${label} will re-price every line. Continue?`)) {
+          document.getElementById('partyInput').value = prevName;
+          return;
+        }
+      }
+
+      STATE.selParty = party;
+      document.getElementById('partyInput').value = nextName;
+      applyTermMode();
+      if (STATE.cart.length) repriceCart();
+    }
+
+    // ─────────────────────────────────────────────
+    // CART
+    // ─────────────────────────────────────────────
+    // Kept for compatibility with existing call sites — the Add button is always
+    // available now, so this only manages the transient busy state.
+    function setAddEnabled() { }
+
+    function setAddBusy(busy) {
+      const b = document.getElementById('addBtn');
+      b.disabled = busy;
+      b.textContent = busy ? '⏳ Adding…' : '➕ Add to Quotation';
+    }
+
+    function commitLine(r) {
+      if (r.pricing && r.pricing.matrixMode) {
+        const hasRaw = r.pricing.rawChart && r.pricing.rawChart.rows && r.pricing.rawChart.rows.length;
+        const hasSingle = r.pricing.matrix && r.pricing.matrix.rows && r.pricing.matrix.rows.length;
+        const hasGroup = r.pricing.matrixGroup && r.pricing.matrixGroup.length;
+        if (!hasRaw && !hasSingle && !hasGroup) {
+          toast('No rate structure available for this product', 'error');
+          return false;
+        }
+        STATE.cart.push(snapshotMatrixLine(r));
+        renderCart();
+        const fabM = document.getElementById('cartFab');
+        fabM.classList.remove('bump'); void fabM.offsetWidth; fabM.classList.add('bump');
+        toast('Added full rate chart to quotation (' + STATE.cart.length + ' item' + (STATE.cart.length > 1 ? 's' : '') + ')', 'success');
+        resetProductInputs();
+        return true;
+      }
+      if (!r.pricing || r.pricing.finalRate == null) {
+        toast(r.pricing && (r.pricing.error || r.pricing.message) ? (r.pricing.error || r.pricing.message) : 'Could not calculate a rate for this product', 'error');
+        return false;
+      }
+      STATE.cart.push(snapshotLine(r));
+      renderCart();
+      const fab = document.getElementById('cartFab');
+      fab.classList.remove('bump'); void fab.offsetWidth; fab.classList.add('bump');
+      toast('Added to quotation (' + STATE.cart.length + ' item' + (STATE.cart.length > 1 ? 's' : '') + ')', 'success');
+      resetProductInputs();
+      return true;
+    }
+
+    function snapshotMatrixLine(r) {
+      const p = r.product;
+      return {
+        lineId: ++STATE.lineSeq,
+        sku: p.sku, productName: p.name, uom: (r.pricing.matrix && r.pricing.matrix.uom) || p.uom || 'KG',
+        category: p.categoryMain || '',
+        isMatrix: true, matrix: r.pricing.matrix || null, rawChart: r.pricing.rawChart || null,
+        matrixGroup: r.pricing.matrixGroup || null,
+        matrixNote: r.pricing.matrixNote || '',
+        matrixTitle: r.pricing.matrixTitle || '',
+        qty: 0, paymentTerm: '', termSource: 'product', termNote: '',
+        extras: JSON.parse(JSON.stringify(r.pricing._extras || STATE.extras || {})),
+        rateExGST: null, boxRate: null, pieceRate: null,
+        breakdown: [], oneTime: null,
+        tallyAlias: p.tallyAlias || '', packing: p.packing || '',
+        expanded: false, error: null
+      };
+    }
+
+    function addToCart() {
+      if (!validateInputs()) return;
+
+      const qty = Number(document.getElementById('qtyInput').value || 0);
+      if (requiresMandatoryQty(STATE.selProduct) && qty <= 0) {
+        toast('Quantity is required for this PRINTED product', 'error');
+        document.getElementById('qtyInput').focus();
+        return;
+      }
+
+      // Cart must be homogeneous: all 0-qty chart lines, or all priced lines — never mixed.
+      if (STATE.cart.length) {
+        const cartHasChart = STATE.cart.some(l => l.isMatrix);
+        const cartHasPriced = STATE.cart.some(l => !l.isMatrix);
+        if (qty === 0 && cartHasPriced) {
+          toast('This quotation already has priced product(s). Remove them first to add a rate chart.', 'error');
+          return;
+        }
+        if (qty > 0 && cartHasChart) {
+          toast('This quotation already has a rate chart. Remove it first to add priced product(s).', 'error');
+          return;
+        }
+      }
+
+      const pay = document.getElementById('payInput').value || '';
+      const partyName = STATE.selParty ? STATE.selParty.name : '';
+      const usePartyTerm = isPartyMode();
+      const extrasSnap = JSON.parse(JSON.stringify(STATE.extras || {}));
+
+      // Already-generated result matching the current inputs → add it directly
+      const r = STATE.lastResult;
+      if (r && r.product && STATE.selProduct && r.product.sku === STATE.selProduct.sku &&
+        Number(r.quantity) === qty) {
+        if (qty === 0 && r.pricing && r.pricing.matrixMode) { commitLine(r); return; }
+        if (qty > 0 && r.pricing && r.pricing.configured && !r.pricing.matrixMode && r.pricing.finalRate != null) {
+          commitLine(r);
+          return;
+        }
+      }
+
+      if (qty === 0) {
+        // FIX: 0-quantity → add the full rate chart as a reference line (calculateRateOnly doesn't support qty=0)
+        setAddBusy(true);
+        google.script.run
+          .withSuccessHandler(res => {
+            setAddBusy(false);
+            if (res.error) { toast(res.error, 'error'); return; }
+            if (res.pricing) res.pricing._extras = extrasSnap;
+            commitLine(res);
+          })
+          .withFailureHandler(err => { setAddBusy(false); toast('Error: ' + err.message, 'error'); })
+          .calculatePrice({
+            sku: STATE.selProduct.sku, partyName: partyName, quantity: 0,
+            paymentTerm: usePartyTerm ? '' : pay, usePartyTerm: usePartyTerm, extras: extrasSnap
+          });
+        return;
+      }
+
+      // Otherwise calculate, then add
+      setAddBusy(true);
+      google.script.run
+        .withSuccessHandler(res => {
+          setAddBusy(false);
+          if (res.error) { toast(res.error, 'error'); return; }
+          if (res.pricing) res.pricing._extras = extrasSnap;
+          commitLine(res);
+        })
+        .withFailureHandler(err => {
+          setAddBusy(false);
+          toast('Error: ' + err.message, 'error');
+        })
+        .calculateRateOnly({
+          sku: STATE.selProduct.sku, partyName: partyName, quantity: qty,
+          paymentTerm: usePartyTerm ? '' : pay, usePartyTerm: usePartyTerm, extras: extrasSnap
+        });
+    }
+
+    function snapshotLine(r) {
+      const pr = r.pricing, p = r.product;
+      return {
+        lineId: ++STATE.lineSeq,
+        sku: p.sku, productName: p.name, uom: pr.uom || p.uom || 'KG',
+        qty: Number(r.quantity || 0),
+        paymentTerm: r.paymentTerm || '',
+        termSource: r.termSource || 'product',
+        termNote: r.termNote || '',
+        extras: JSON.parse(JSON.stringify(r.pricing._extras || STATE.extras || {})),
+        rateExGST: Number(pr.finalRate),
+        boxRate: pr.boxRate != null ? Number(pr.boxRate) : null,
+        pieceRate: pr.pieceRate != null ? Number(pr.pieceRate) : null,
+        breakdown: pr.breakdown || [],
+        oneTime: pr.oneTime || null,
+        tallyAlias: p.tallyAlias || '', packing: p.packing || '',
+        identity1: p.identity1 || '', identity2: p.identity2 || '',
+        hsnSac: p.hsnSac || '',
+        expanded: false, error: null
+      };
+    }
+
+    function resetProductInputs() {
+      STATE.selProduct = null; STATE.extras = {};
+      document.getElementById('prodInput').value = '';
+      document.getElementById('qtyInput').value = '';
+      document.getElementById('extrasBar').hidden = true;
+      document.getElementById('extrasFields').innerHTML = '';
+      document.getElementById('result').style.display = 'none';
+      document.getElementById('emptyHero').style.display = '';
+      document.body.dataset.hasResult = '0';
+      STATE.lastResult = null;
+      setAddEnabled(false);
+      applyTermMode();
+      syncGenerateButtons();
+      const combo = document.getElementById('prodCombo');
+      if (combo) { combo.classList.remove('open'); const d = document.getElementById('prodDrop'); if (d) d.scrollTop = 0; }
+      setTimeout(() => { document.getElementById('prodInput').focus(); }, 0);
+    }
+
+    function removeLine(id) {
+      STATE.cart = STATE.cart.filter(l => l.lineId !== id);
+      renderCart();
+      toast('Line removed', 'success');
+    }
+
+    function toggleLine(id) {
+      const l = STATE.cart.find(x => x.lineId === id);
+      if (l) { l.expanded = !l.expanded; renderCart(); }
+    }
+
+    function editLine(id) {
+      const l = STATE.cart.find(x => x.lineId === id);
+      if (!l) return;
+      const prod = STATE.products.find(p => p.sku === l.sku);
+      if (!prod) { toast('Product no longer in inventory', 'error'); return; }
+      STATE.cart = STATE.cart.filter(x => x.lineId !== id);
+      renderCart();
+      closeCartModal();
+      STATE.selProduct = prod; STATE.extras = {};
+      STATE.pendingExtrasRestore = JSON.parse(JSON.stringify(l.extras || {}));
+      document.getElementById('prodInput').value = prod.sku + ' · ' + prod.name;
+      document.getElementById('qtyInput').value = l.qty;
+      applyTermMode(); loadExtras(prod.sku);
+      setAddEnabled(false);
+      toast('Line moved back for editing — values pre-filled, review and Generate Rate', 'success');
+      document.querySelector('.input-bar').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function clearCart() {
+      if (!STATE.cart.length) return;
+      if (!confirm('Remove all ' + STATE.cart.length + ' item(s) from the quotation?')) return;
+      STATE.cart = []; renderCart(); toast('Quotation cleared', 'success');
+    }
+
+    function cartTotals() {
+      let exg = 0, ot = 0;
+      STATE.cart.forEach(l => {
+        if (l.error || l.isMatrix) return;
+        exg += Number(l.rateExGST || 0) * Number(l.qty || 0);
+        if (l.oneTime && Number(l.oneTime.value) > 0) ot += Number(l.oneTime.value);
+      });
+      const taxable = exg + ot;
+      const gst = taxable * GST_PCT / 100;
+      return { exg: exg, oneTime: ot, taxable: taxable, gst: gst, grand: taxable + gst };
+    }
+
+    function openCartModal() {
+      if (!STATE.cart.length) { toast('No products added yet', 'error'); return; }
+      renderCart();
+      document.getElementById('cartModalOverlay').classList.add('open');
+    }
+
+    function closeCartModal() {
+      document.getElementById('cartModalOverlay').classList.remove('open');
+    }
+
+    function cartModeLabel() {
+      return (STATE.cart.length && STATE.cart[0].isMatrix) ? 'Chart' : 'Quotation';
+    }
+    function renderCart() {
+      const fab = document.getElementById('cartFab');
+      fab.hidden = !STATE.cart.length;
+      document.getElementById('cartFabBadge').textContent = STATE.cart.length;
+      const fabLabelEl = document.querySelector('#cartFab .cart-fab-label');
+      if (fabLabelEl) fabLabelEl.textContent = cartModeLabel();
+
+      if (!STATE.cart.length) { closeCartModal(); return; }
+
+      const t0 = cartTotals();
+      const isChartCart = (STATE.cart[0] && STATE.cart[0].isMatrix);
+      document.getElementById('cartModalTitle').innerHTML = isChartCart ? '📊 Chart Items' : '🛒 Quotation Items';
+      const sendBtnLabel = document.getElementById('cartSendBtnLabel');
+      if (sendBtnLabel) sendBtnLabel.textContent = isChartCart ? 'Continue to Send Chart' : 'Continue to Send';
+      document.getElementById('cartModalSub').textContent = isChartCart
+        ? STATE.cart.length + ' chart' + (STATE.cart.length > 1 ? 's' : '')
+        : STATE.cart.length + ' item' + (STATE.cart.length > 1 ? 's' : '') + ' · Grand Total ₹ ' + inr(t0.grand, 2);
+
+      const banner = document.getElementById('cartTermBanner');
+      if (isPartyMode()) {
+        banner.hidden = false;
+        banner.innerHTML = `🔒 Party-wise terms — all lines priced on <strong>${esc(STATE.selParty.payment || '(not set)')}</strong> for ${esc(STATE.selParty.name)}.`;
+      } else {
+        banner.hidden = false;
+        banner.innerHTML = '📦 Product-wise terms — each line keeps its own payment term. Select a party to switch to party-wise terms.';
+      }
+
+      const showTerm = !isPartyMode();
+      let html = `<thead><tr>
+    <th class="col-x"></th>
+    <th class="col-n">#</th>
+    <th>Product</th>
+    <th class="col-sku">SKU</th>
+    <th class="col-qty" style="text-align:right">Qty</th>
+    ${showTerm ? '<th class="col-term">Payment Term</th>' : ''}
+    <th class="col-rate" style="text-align:right">Rate</th>
+    <th class="col-amt" style="text-align:right">Amount</th>
+    <th class="col-act"></th>
+  </tr></thead><tbody>`;
+
+      STATE.cart.forEach((l, i) => {
+        const colSpan = showTerm ? 9 : 8;
+        if (l.isMatrix) {
+          html += `<tr>
+        <td class="c-exp"><button class="c-btn exp" onclick="toggleLine(${l.lineId})" title="Full rate chart">${l.expanded ? '▾' : '▸'}</button></td>
+        <td class="c-num">${i + 1}</td>
+        <td class="c-name" data-l="Product">${i + 1}. ${esc(l.productName)} <span class="c-onetime">📊 Full rate chart — no quantity selected</span></td>
+        <td class="c-sku" data-l="SKU">${esc(l.sku)}</td>
+        <td class="c-qty" data-l="Qty">—</td>
+        ${showTerm ? `<td class="c-term" data-l="Term">—</td>` : ''}
+        <td class="c-rate" data-l="Rate">—</td>
+        <td class="c-total" data-l="Amount">—</td>
+        <td class="c-act">
+          <button class="c-btn" onclick="editLine(${l.lineId})">Edit</button>
+          <button class="c-btn del" onclick="removeLine(${l.lineId})">✕</button>
+        </td>
+      </tr>`;
+          if (l.expanded) {
+            html += `<tr class="c-bd-row"><td colspan="${colSpan}"><div class="c-bd-inner">${renderCartMatrixTable(l)}</div></td></tr>`;
+          }
+          return;
+        }
+        const amt = Number(l.rateExGST || 0) * Number(l.qty || 0);
+        const warn = l.error ? `<span class="c-warn">⚠ ${esc(l.error)}</span>` : (l.termNote ? `<span class="c-warn">ℹ ${esc(l.termNote)}</span>` : '');
+        const otTag = (l.oneTime && Number(l.oneTime.value) > 0) ? `<span class="c-onetime">+ ${esc(l.oneTime.label)}: ₹ ${inr(l.oneTime.value, 2)}</span>` : '';
+        const boxTag = l.boxRate != null ? `<div style="font-size:11px;color:var(--dim);font-weight:500">Box: ₹ ${inr(l.boxRate, 2)}</div>` : '';
+        html += `<tr>
+      <td class="c-exp"><button class="c-btn exp" onclick="toggleLine(${l.lineId})" title="Rate build-up">${l.expanded ? '▾' : '▸'}</button></td>
+      <td class="c-num">${i + 1}</td>
+      <td class="c-name" data-l="Product">${i + 1}. ${esc(l.productName)}${otTag}${warn}</td>
+      <td class="c-sku" data-l="SKU">${esc(l.sku)}</td>
+      <td class="c-qty" data-l="Qty">${esc(l.qty)} ${esc(l.uom)}</td>
+      ${showTerm ? `<td class="c-term" data-l="Term">${esc(l.paymentTerm)}</td>` : ''}
+      <td class="c-rate" data-l="Rate">${l.error ? '—' : '₹ ' + inr(l.rateExGST, 2)}${boxTag}</td>
+      <td class="c-total" data-l="Amount">${l.error ? '—' : '₹ ' + inr(amt, 2)}</td>
+      <td class="c-act">
+        <button class="c-btn exp" onclick="toggleLine(${l.lineId})" title="Rate build-up" style="display:none">${l.expanded ? '▾' : '▸'}</button>
+        <button class="c-btn" onclick="editLine(${l.lineId})">Edit</button>
+        <button class="c-btn del" onclick="removeLine(${l.lineId})">✕</button>
+      </td>
+    </tr>`;
+        if (l.expanded) {
+          const bd = (l.breakdown || []).map(b => {
+            const right = (b.note != null && b.note !== '') ? esc(b.note) : '₹ ' + inr(b.value, 2);
+            return `<div class="c-bd-line ${b.highlight ? 'hl' : ''} ${b.blocked ? 'blk' : ''}"><span>${esc(b.sign || '')}</span><span>${esc(b.label)}</span><span>${right}</span></div>`;
+          }).join('') || '<div class="c-bd-line"><span></span><span>No build-up data.</span><span></span></div>';
+          html += `<tr class="c-bd-row"><td colspan="${colSpan}"><div class="c-bd-inner">${bd}</div></td></tr>`;
+        }
+      });
+      html += '</tbody>';
+      document.getElementById('cartTable').innerHTML = html;
+
+      const t = cartTotals();
+      const totalsEl = document.getElementById('cartTotals');
+      if (isChartCart) {
+        totalsEl.style.display = 'none';
+      } else {
+        totalsEl.style.display = '';
+        totalsEl.innerHTML = `
+    <div class="ct-row"><span>Products Subtotal (Ex-GST)</span><span>₹ ${inr(t.exg, 2)}</span></div>
+    ${t.oneTime > 0 ? `<div class="ct-row"><span>One-Time Charges</span><span>₹ ${inr(t.oneTime, 2)}</span></div>` : ''}
+    <div class="ct-row"><span>Taxable Value</span><span>₹ ${inr(t.taxable, 2)}</span></div>
+    <div class="ct-row"><span>GST @ ${GST_PCT}%</span><span>₹ ${inr(t.gst, 2)}</span></div>
+    <div class="ct-row ct-grand"><span>Grand Total</span><span>₹ ${inr(t.grand, 2)}</span></div>`;
+      }
+    }
+
+    function formatRawCell(category, v) {
+      if (v === '' || v == null) return '—';
+      const n = Number(v);
+      if (isNaN(n)) return esc(String(v));
+      const catU = String(category || '').trim().toUpperCase();
+      const rounded = Math.round(n).toLocaleString('en-IN');
+      if (catU.indexOf('PAYMENT TERM') !== -1) return '+ ₹' + rounded;
+      if (catU.indexOf('DISCOUNT') !== -1) return '− ₹' + rounded;
+      if (catU.indexOf('PRICE') !== -1) return '₹' + rounded;
+      return rounded;
+    }
+    function rawChartRowClass(category) {
+      const c = String(category || '').trim().toUpperCase();
+      if (c.indexOf('MASTER') !== -1) return 'rc-row-master';
+      if (c.indexOf('PRICE') !== -1) return 'rc-row-price';
+      if (c.indexOf('PAYMENT TERM') !== -1) return 'rc-row-payment';
+      if (c.indexOf('DISCOUNT') !== -1) return 'rc-row-discount';
+      return '';
+    }
+    function renderRawChartTable(rc) {
+      const head = rc.header.map((h, i) => `<th>${esc(h)}</th>`).join('');
+      let prevCat = null;
+      const body = rc.rows.map(row => {
+        const category = row[0], headLabel = row[1];
+        const catU = String(category || '').trim().toUpperCase();
+        const isNewSection = prevCat !== null && catU !== prevCat;
+        prevCat = catU;
+        const isPriceRow = (catU === 'PRICE');
+        const rowCls = rawChartRowClass(category) + (isNewSection && !isPriceRow ? ' rc-section-start' : '') + (isPriceRow ? ' rc-row-highlight' : '');
+        const displayHead = (isPriceRow && String(headLabel || '').trim().toUpperCase() === 'INCOMING') ? 'RATE' : headLabel;
+        const cells = row.map((v, i) => {
+          if (i === 0) return `<td>${esc(v == null ? '' : v)}</td>`;
+          if (i === 1) return `<td>${esc(displayHead == null ? '' : displayHead)}</td>`;
+          return `<td>${formatRawCell(category, v)}</td>`;
+        }).join('');
+        return `<tr class="${rowCls}">${cells}</tr>`;
+      }).join('');
+      return `<div style="overflow-x:auto"><table class="htab matrix-tab rc-table" style="margin:0;"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+    }
+    function renderCartMatrixTable(l) {
+      if (l.matrixGroup && l.matrixGroup.length) {
+        return l.matrixGroup.map(function (entry) {
+          const m = entry.matrix;
+          const headCells = m.terms.map(t => `<th>${esc(t)}</th>`).join('');
+          const body = m.rows.map(row => {
+            const cells = row.cells.map(c => {
+              if (c.rate == null) return `<td>—</td>`;
+              const main = `₹ ${inr(c.rate, 0)}`;
+              const sub = c.boxRate != null ? `<div class="mx-sub">Box: ₹ ${inr(c.boxRate, 0)}</div>` : '';
+              return `<td>${main}${sub}</td>`;
+            }).join('');
+            return `<tr><td class="mx-qty">${esc(row.label)}</td>${cells}</tr>`;
+          }).join('');
+          const contextHtml = (entry.context && entry.context.length)
+            ? '<div style="font-size:11px;color:var(--dim);font-weight:600;margin-bottom:4px;line-height:1.5;">' + entry.context.map(c => esc(c)).join('<br/>') + '</div>'
+            : '';
+          return `<div style="margin-bottom:14px;"><div style="font-weight:800;color:var(--primary-darker);margin-bottom:3px;">${esc(entry.coreLabel)}</div>${contextHtml}<div style="overflow-x:auto"><table class="htab matrix-tab" style="margin:0"><thead><tr><th>Qty Bracket</th>${headCells}</tr></thead><tbody>${body}</tbody></table></div></div>`;
+        }).join('');
+      }
+      if (l.rawChart && l.rawChart.rows && l.rawChart.rows.length) {
+        return renderRawChartTable(l.rawChart);
+      }
+      const m = l.matrix;
+      if (!m || !m.rows || !m.rows.length) return '<div class="c-bd-line"><span></span><span>No rate structure available.</span><span></span></div>';
+      const head = m.terms.map(t => `<th class="num">${esc(t)}</th>`).join('');
+      const body = m.rows.map(row => {
+        const cells = row.cells.map(c => {
+          if (c.rate == null) return `<td class="num mx-na">—</td>`;
+          const main = `₹ ${inr(c.rate, 0)}`;
+          const sub = c.boxRate != null ? `<div class="mx-sub">Box: ₹ ${inr(c.boxRate, 0)}</div>` : '';
+          return `<td class="num mx-rate">${main}${sub}</td>`;
+        }).join('');
+        return `<tr><td class="mx-qty">${esc(row.label)}</td>${cells}</tr>`;
+      }).join('');
+      return `<div style="overflow-x:auto"><table class="htab matrix-tab" style="margin:0"><thead><tr><th>Qty Bracket</th>${head}</tr></thead><tbody>${body}</tbody></table></div>`
+        + (l.matrixNote ? l.matrixNote.split('||').map(t => '<div style="font-size:12px;font-weight:700;font-style:italic;color:var(--dim);margin-top:6px;">' + esc(t) + '</div>').join('') : '');
+    }
+
+    function repriceCart() {
+      if (!STATE.cart.length) return;
+      showLoader(true);
+      let idx = 0;
+      const partyName = STATE.selParty ? STATE.selParty.name : '';
+      const usePartyTerm = isPartyMode();
+      const failures = [];
+
+      function next() {
+        if (idx >= STATE.cart.length) {
+          showLoader(false); renderCart();
+          if (failures.length) toast(failures.length + ' line(s) could not be re-priced — see warnings', 'error');
+          else toast('All ' + STATE.cart.length + ' line(s) re-priced', 'success');
+          return;
+        }
+        const l = STATE.cart[idx];
+        if (l.isMatrix) { idx++; next(); return; } // no single rate to re-price
+        google.script.run
+          .withSuccessHandler(res => {
+            if (res.error || !res.pricing || res.pricing.finalRate == null) {
+              l.error = res.error || 'Could not re-price this line.';
+              failures.push(l.sku);
+            } else {
+              l.error = null;
+              l.rateExGST = Number(res.pricing.finalRate);
+              l.boxRate = res.pricing.boxRate != null ? Number(res.pricing.boxRate) : null;
+              l.pieceRate = res.pricing.pieceRate != null ? Number(res.pricing.pieceRate) : null;
+              l.breakdown = res.pricing.breakdown || [];
+              l.oneTime = res.pricing.oneTime || null;
+              l.paymentTerm = res.paymentTerm || l.paymentTerm;
+              l.termSource = res.termSource || 'product';
+              l.termNote = res.termNote || '';
+            }
+            idx++; next();
+          })
+          .withFailureHandler(err => {
+            l.error = 'Error: ' + err.message; failures.push(l.sku); idx++; next();
+          })
+          .calculateRateOnly({
+            sku: l.sku, partyName: partyName, quantity: l.qty,
+            paymentTerm: usePartyTerm ? '' : l.paymentTerm,
+            usePartyTerm: usePartyTerm, extras: l.extras
+          });
+      }
+      next();
+    }
+
+    function validateInputs() {
+      if (!STATE.selProduct) { toast('Pick a product first', 'error'); document.getElementById('prodInput').focus(); return false; }
+      document.querySelectorAll('#extrasFields .field-error').forEach(f => f.classList.remove('field-error'));
+      document.getElementById('qtyInput').classList.remove('field-error');
+      let hasError = false;
+      const required = document.querySelectorAll('#extrasFields [data-required="true"]');
+      for (const inp of required) { if (inp.classList && inp.classList.contains('toggle-group')) continue; const v = inp.value; const isEmpty = v === '' || v == null; const isToggle = inp.dataset && inp.dataset.toggle === 'true'; const isNumberInput = inp.tagName === 'INPUT' && !isToggle && inp.type === 'number'; const isInvalidNumber = isNumberInput && (Number(v) <= 0 || isNaN(Number(v))); if (isEmpty || isInvalidNumber) { const field = inp.closest('.field'); if (field) field.classList.add('field-error'); hasError = true; } }
+      if (hasError) { const firstErr = document.querySelector('.field-error'); if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('Please fill in all required fields (highlighted in red)', 'error'); return false; }
+      // Re-read DOM values into STATE.extras right before sending (fixes race condition with loadExtras)
+      document.querySelectorAll('#extrasFields input,#extrasFields select').forEach(el => {
+        if (el.dataset.key && el.value !== '' && el.value != null) {
+          const isNum = el.tagName === 'INPUT' && el.type === 'number' && el.dataset.toggle !== 'true';
+          STATE.extras[el.dataset.key] = isNum ? Number(el.value) : el.value;
+        }
+      });
+      return true;
+    }
+
+    function runCalc() {
+      if (!validateInputs()) return;
+      const qty = Number(document.getElementById('qtyInput').value || 0);
+      if (requiresMandatoryQty(STATE.selProduct) && qty <= 0) {
+        toast('Quantity is required for this PRINTED product', 'error');
+        document.getElementById('qtyInput').focus();
+        return;
+      }
+      const pay = document.getElementById('payInput').value || '';
+      const partyName = STATE.selParty ? STATE.selParty.name : '';
+      const usePartyTerm = isPartyMode();
+      const extrasSnap = JSON.parse(JSON.stringify(STATE.extras || {}));
+      showLoader(true);
+      google.script.run
+        .withSuccessHandler(res => {
+          showLoader(false);
+          if (res.error) { setAddEnabled(false); toast(res.error, 'error'); return; }
+          if (res.pricing) res.pricing._extras = extrasSnap;
+          renderResult(res);
+        })
+        .withFailureHandler(err => { showLoader(false); setAddEnabled(false); toast('Error: ' + err.message, 'error'); })
+        .calculatePrice({
+          sku: STATE.selProduct.sku, partyName: partyName, quantity: qty,
+          paymentTerm: usePartyTerm ? '' : pay, usePartyTerm: usePartyTerm, extras: extrasSnap,
+          sessionToken: STATE.sessionToken
+        });
+    }
+
+    function renderResult(r) {
+      STATE.lastResult = r;
+      STATE.lastInputs = {
+        quantity: Number(document.getElementById('qtyInput').value || 0),
+        paymentTerm: document.getElementById('payInput').value || ''
+      };
+      document.getElementById('emptyHero').style.display = 'none';
+      document.getElementById('result').style.display = '';
+      document.body.dataset.hasResult = '1';
+      const p = r.product;
+      // FIX: photos no longer come with the bulk product list — fetch lazily per-SKU here
+      document.getElementById('prodPhotos').innerHTML = '<div class="prod-photo empty">loading photos…</div>';
+      google.script.run
+        .withSuccessHandler(ph => {
+          if (!STATE.lastResult || STATE.lastResult.product.sku !== p.sku) return; // stale response guard
+          const photos = [ph.photo1, ph.photo2, ph.photo3];
+          const validPhotos = photos.filter(Boolean);
+          const allPhotosJS = validPhotos.map(u => `'${u.replace(/'/g, "\\'")}'`).join(',');
+          document.getElementById('prodPhotos').innerHTML = photos.map((url, i) => url
+            ? `<div class="prod-photo" onclick="openLightbox([${allPhotosJS}],${validPhotos.indexOf(url)})"><img src="${esc(url)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.parentNode.classList.add('empty');this.parentNode.onclick=null;this.remove();this.parentNode.textContent='no image'" /></div>`
+            : `<div class="prod-photo empty">no image</div>`).join('');
+        })
+        .withFailureHandler(() => {
+          document.getElementById('prodPhotos').innerHTML = '<div class="prod-photo empty">no image</div>'.repeat(3);
+        })
+        .getProductPhotos(p.sku);
+
+      // FIX: SO/PO/Tally alias also removed from the bulk product list — fetch lazily here
+      const tallyAliasElEarly = document.getElementById('pTallyAlias');
+      if (tallyAliasElEarly) tallyAliasElEarly.style.display = 'none';
+      google.script.run
+        .withSuccessHandler(ti => {
+          if (!STATE.lastResult || STATE.lastResult.product.sku !== p.sku) return; // stale response guard
+          p.soDesc = ti.soDesc || '';
+          p.poDesc = ti.poDesc || '';
+          p.tallyAlias = ti.tallyAlias || '';
+          const tallyAliasEl = document.getElementById('pTallyAlias');
+          if (tallyAliasEl) { tallyAliasEl.textContent = p.tallyAlias ? 'Tally Alias: ' + p.tallyAlias : ''; tallyAliasEl.style.display = p.tallyAlias ? '' : 'none'; }
+          // Refresh the tally bar in the rate card if it's already rendered
+          const tallyBar = document.querySelector('.tally-bar');
+          if (tallyBar && r.pricing && r.pricing.configured) {
+            document.getElementById('rateBody').innerHTML = renderPriceBox(r);
+          }
+        })
+        .withFailureHandler(() => {})
+        .getProductTallyInfo(p.sku);
+      // Name + SKU inside same card, bold and big
+      document.getElementById('pName').textContent = p.name || '—';
+      document.getElementById('pSku').textContent = 'SKU: ' + p.sku + (p.categoryMain ? ' · ' + p.categoryMain : '');
+      const tallyAliasEl = document.getElementById('pTallyAlias');
+      if (tallyAliasEl) { tallyAliasEl.textContent = p.tallyAlias ? 'Tally Alias: ' + p.tallyAlias : ''; tallyAliasEl.style.display = p.tallyAlias ? '' : 'none'; }
+      document.getElementById('pCat2').textContent = p.categoryMain || '—';
+      document.getElementById('pSub2').textContent = p.categorySub || '—';
+      document.getElementById('pVar2').textContent = p.variantType || '—';
+      const pStock2 = document.getElementById('pStock2');
+      const pReorder = document.getElementById('pReorder');
+      const stockNum = Number(p.currentStock); const reorderNum = Number(p.reorderPoint || 0);
+      function stockLabel(stock, reorder) { if (!reorder || reorder <= 0) { return stock > 0 ? { label: 'In Stock', cls: 'stock-optimal' } : { label: 'Out of Stock', cls: 'stock-critical' }; } const pct = (stock / reorder) * 100; if (pct <= 0) return { label: 'Out of Stock', cls: 'stock-critical' }; if (pct <= 33) return { label: 'Critical', cls: 'stock-critical' }; if (pct <= 66) return { label: 'Medium', cls: 'stock-medium' }; if (pct <= 100) return { label: 'Optimal', cls: 'stock-optimal' }; return { label: 'Excess', cls: 'stock-excess' }; }
+      const sl = stockLabel(stockNum, reorderNum);
+      pStock2.innerHTML = stockNum.toLocaleString('en-IN') + (p.uom ? ' ' + esc(p.uom) : '') + ' <span class="stock-badge">' + sl.label + '</span>';
+      const stockBox = pStock2.closest('.spec-big'); if (stockBox) { ['stock-critical', 'stock-medium', 'stock-optimal', 'stock-excess'].forEach(c => stockBox.classList.remove(c)); stockBox.classList.add(sl.cls); }
+      if (pReorder) pReorder.textContent = reorderNum > 0 ? reorderNum.toLocaleString('en-IN') + (p.uom ? ' ' + p.uom : '') : '—';
+      const rateBody = document.getElementById('rateBody');
+      if (r.pricing && r.pricing.matrixMode) { rateBody.innerHTML = renderRateMatrix(r); }
+      else if (r.pricing && r.pricing.configured) { rateBody.innerHTML = renderPriceBox(r); }
+      else if (r.pricing && r.pricing.message) { rateBody.innerHTML = `<div class="pending-msg" style="border-color:#fdba74;background:#fff7ed;color:#9a3412"><strong>⚠️ ${esc(r.pricing.message)}</strong></div>`; }
+      else { rateBody.innerHTML = `<div class="pending-msg"><strong>⚙️ Pricing logic not yet configured for this category.</strong></div>`; }
+      const buildupBody = document.getElementById('buildupBody');
+      if (r.pricing && r.pricing.configured && r.pricing.breakdown && r.pricing.breakdown.length) { buildupBody.innerHTML = renderBuildup(r.pricing); }
+      else { buildupBody.innerHTML = '<div class="buildup-empty">Generate a rate to see the calculation steps.</div>'; }
+      const salesEl = document.getElementById('salesBody');
+      document.getElementById('salesTitle').textContent = STATE.selParty ? `Last 3 Sales of this SKU to ${STATE.selParty.name}` : 'Last 3 Sales of this SKU';
+      const salesCard = document.getElementById('salesCard'); salesCard.classList.toggle('party-hist', !!STATE.selParty);
+      if (r.lastSales && r.lastSales.length) { salesEl.innerHTML = `<table class="htab"><thead><tr><th>Date</th>${STATE.selParty ? '' : '<th>Party</th>'}<th>Rate</th><th>Qty</th></tr></thead><tbody>${r.lastSales.map(s => `<tr><td>${esc(s.date) || '—'}</td>${STATE.selParty ? '' : '<td>' + esc(s.party) + '</td>'}<td class="rate">₹ ${inr(s.price, 2)}${gst()}</td><td class="num">${esc(s.qty)} ${esc(p.uom || '')}</td></tr>`).join('')}</tbody></table>`; }
+      else { salesEl.innerHTML = '<div class="empty-row">No previous sales found' + (STATE.selParty ? ' for this party' : '') + '</div>'; }
+      if (STATE.user.isAdmin) { const pBody = document.getElementById('purchaseBody'); if (r.lastPurchases && r.lastPurchases.allowed && r.lastPurchases.rows.length) { pBody.innerHTML = `<table class="htab"><thead><tr><th>Date</th><th>Vendor</th><th>Rate</th><th>Qty</th></tr></thead><tbody>${r.lastPurchases.rows.map(s => `<tr><td>${esc(s.date) || '—'}</td><td>${esc(s.vendor)}</td><td class="rate">₹ ${inr(s.price, 2)}${gst()}</td><td class="num">${esc(s.qty)} ${esc(p.uom || '')}</td></tr>`).join('')}</tbody></table>`; } else { pBody.innerHTML = '<div class="empty-row">No purchase records found</div>'; } }
+
+      if (r.termNote) toast(r.termNote, 'success');
+
+      // Party area — FIX: clear all fields when no party
+      const pa = document.getElementById('partyArea');
+      if (r.party) {
+        pa.hidden = false;
+        document.getElementById('partyName').textContent = r.party.name;
+        document.getElementById('partyAddr').innerHTML = r.party.address ? `<span style="font-size:14px;color:var(--text);font-weight:500;line-height:1.6">${esc(r.party.address)}</span>` : '<span style="color:var(--dim)">—</span>';
+        const mob = (r.party.mobile || '').trim(); document.getElementById('partyMobile').innerHTML = mob ? `📞 <a href="tel:${esc(mob)}" style="color:#fff;font-weight:700;text-decoration:none">${esc(mob)}</a>` : '📞 —';
+        document.getElementById('paPay').textContent = r.party.payment || '—'; document.getElementById('paDel').textContent = r.party.transport || '—';
+        const em = (r.party.email || '').trim(); document.getElementById('paEmail').innerHTML = em ? `<a href="mailto:${esc(em)}" style="color:var(--primary);font-weight:600;text-decoration:none">${esc(em)}</a>` : '—';
+        document.getElementById('paRem').textContent = r.party.remarks || '—';
+        fillPartyStats(r.partyStats);
+        document.getElementById('dfFrom').value = STATE.partyDateFrom; document.getElementById('dfTo').value = STATE.partyDateTo;
+      } else {
+        pa.hidden = true;
+        // FIX: clear stale party data
+        ['paPay', 'paDel', 'paEmail', 'paRem'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = '—'; });
+        document.getElementById('partyName').textContent = '—';
+        document.getElementById('partyAddr').innerHTML = '—';
+        document.getElementById('partyMobile').innerHTML = '📞 —';
+        ['paAvg', 'paFreq', 'paLast'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = '—'; });
+      }
+    }
+
+    function fillPartyStats(s) {
+      if (!s) { ['paAvg', 'paFreq', 'paLast'].forEach(id => document.getElementById(id).textContent = '—'); return; }
+      // FIX: No GST on avg order size
+      document.getElementById('paAvg').innerHTML = '₹ ' + inr(s.avgOrderSize);
+      document.getElementById('paFreq').textContent = s.frequencyText + (s.orderCount ? ' (' + s.orderCount + ' orders)' : '');
+      document.getElementById('paLast').textContent = s.lastOrderDate || '—';
+    }
+
+    function reloadPartyStats() {
+      if (!STATE.selParty) return;
+      STATE.partyDateFrom = document.getElementById('dfFrom').value; STATE.partyDateTo = document.getElementById('dfTo').value;
+      showLoader(true);
+      google.script.run
+        .withSuccessHandler(s => { showLoader(false); fillPartyStats(s); toast('Stats updated', 'success'); })
+        .withFailureHandler(err => { showLoader(false); toast('Error: ' + err.message, 'error'); })
+        .getPartyStats(STATE.selParty.name, STATE.partyDateFrom, STATE.partyDateTo);
+    }
+
+    function renderPriceBox(r) {
+      const pr = r.pricing; const p = r.product;
+      if (pr.error) { return `<div class="pending-msg" style="background:linear-gradient(135deg,var(--danger-bg) 0%,#fff 100%);border-color:var(--danger);color:var(--danger);"><strong>⚠️ Cannot calculate rate</strong>${esc(pr.error)}</div>`; }
+      let lastRate = 0, lastDateStr = '', lastPartyName = '';
+      if (r.party && r.party.name && r.lastSales && r.lastSales.length > 0) { const partyN = (r.party.name || '').toLowerCase().trim(); const sale = r.lastSales.find(s => s.party && s.party.toLowerCase().trim() === partyN && s.price > 0) || (r.lastSales[0] && r.lastSales[0].price > 0 ? r.lastSales[0] : null); if (sale) { lastRate = Number(sale.price); lastDateStr = sale.date || ''; lastPartyName = r.party.name; } }
+      const showSplit = lastRate > 0;
+      let priceHtml;
+      if (pr.boxRate != null && pr.pieceRate != null) {
+        // BOPP — no rounding, show 2 decimals
+        const total = Number(pr.total != null ? pr.total : (pr.pieceRate * (pr.qty || r.quantity))); const totalQty = pr.qty || r.quantity;
+        priceHtml = `<div class="price-box bopp"><div class="pl">Calculated Selling Rate</div><div class="row"><div><div class="pl">Box Rate</div><span class="pv-box">₹ ${inr(pr.boxRate, 2)}${gst()}</span><div class="pv-incl">Incl. GST: ₹ ${inr(Number(pr.boxRate) * 1.18, 2)}</div></div><div><div class="pl">Piece Rate (per roll)</div><span class="pv-piece">₹ ${inr(pr.pieceRate, 2)}${gst()}</span><div class="pv-incl">Incl. GST: ₹ ${inr(Number(pr.pieceRate) * 1.18, 2)}</div></div></div><div class="pm pm-white"><span>Qty: <strong>${totalQty} ${esc(pr.uom || 'ROLL')}</strong></span><span>Total: <strong>₹ ${inr(total, 2)}${gst()}</strong><span class="pm-incl">(Incl. GST: ₹ ${inr(total * 1.18, 2)})</span></span></div></div>`;
+      } else if (showSplit) {
+        const newRate = Number(pr.finalRate); const diff = newRate - lastRate; const absDiff = Math.abs(diff); const diffDir = diff > 0 ? '▲' : '▼'; const diffLabel = diff > 0 ? `New rate is ₹${inr(absDiff)} higher than last sold` : `New rate is ₹${inr(absDiff)} lower than last sold`;
+        priceHtml = `<div class="price-box price-box-split"><div class="pbs-left"><div class="pbs-heading">Final Selling Rate Today<br>Per ${esc(pr.uom || p.uom || 'Unit')}</div><div class="pbs-rate">₹ ${inr(newRate)}${gst()}</div><div class="pbs-incl">Incl. GST: ₹ ${inr(newRate * 1.18, 2)}</div></div><div class="pbs-right"><div class="pbs-heading">Last Sold to<br>${esc(lastPartyName)}</div><div class="pbs-rate">₹ ${inr(lastRate)}${gst()}</div><div class="pbs-incl">Incl. GST: ₹ ${inr(lastRate * 1.18, 2)}</div>${lastDateStr ? `<div class="pbs-date">${esc(lastDateStr)}</div>` : ''}</div><div class="pbs-diff"><span class="pbs-diff-val">${diffDir} ₹${inr(absDiff)}</span><span>${esc(diffLabel)}</span></div></div>`;
+      } else {
+        priceHtml = `<div class="price-box"><div class="pl pl-big">Final Selling Rate Today Per ${esc(pr.uom || p.uom || 'Unit')}</div><div class="pv">₹ ${inr(pr.finalRate)}${gst()}</div><div class="pv-incl">Incl. GST: ₹ ${inr(Number(pr.finalRate) * 1.18, 2)}</div></div>`;
+      }
+      const metaItems = [];
+      if (p.packing) metaItems.push({ k: 'Packing', v: p.packing }); if (p.identity1) metaItems.push({ k: 'Identity 1', v: p.identity1 }); if (p.identity2) metaItems.push({ k: 'Identity 2', v: p.identity2 });
+      let metaHtml = ''; if (metaItems.length) { metaHtml = `<div class="rate-meta-strip">${metaItems.map(m => `<div class="rate-meta-item" data-meta-key="${esc(m.k)}"><div class="rmi-l">${esc(m.k)}</div><div class="rmi-v">${esc(m.v)}</div></div>`).join('')}</div>`; }
+      // Tally bar — compact strip for SO/PO/Tally
+      // Always show all 3 tabs regardless of empty values
+      const tallyItems3 = [{ k: 'SO Description', v: p.soDesc || '—', mkey: 'SO Description' }, { k: 'PO Description', v: p.poDesc || '—', mkey: 'PO Description' }, { k: 'Tally Alias', v: p.tallyAlias || '—', mkey: 'Tally Alias' }];
+      let tallyHtml = `<div class="tally-bar" data-perm-section="so_po_tally">${tallyItems3.map(t => `<div class="tally-item" data-meta-key="${esc(t.mkey)}"><div class="tally-lbl">${esc(t.k)}</div><div class="tally-val">${esc(t.v)}</div></div>`).join('')}</div>`;
+      let oneTimeHtml = ''; if (pr.oneTime && pr.oneTime.value > 0) { oneTimeHtml = `<div class="one-time-card"><div class="ot-icon">🛢️</div><div class="ot-text"><div class="ot-label">${esc(pr.oneTime.label)}</div><div class="ot-sub">Independent of product cost — does NOT affect per-unit rate</div></div><div class="ot-amount">₹ ${inr(pr.oneTime.value)}${gst()}<div class="ot-incl">Incl. GST: ₹ ${inr(Number(pr.oneTime.value) * 1.18, 2)}</div></div></div>`; }
+      let warnHtml = ''; if (pr.warnings && pr.warnings.length) { warnHtml = pr.warnings.map(w => `<div class="warn-note">${esc(w)}</div>`).join(''); }
+      let flagsHtml = ''; if (pr.flags && pr.flags.length) { flagsHtml = pr.flags.filter(f => f && f.text).map(f => `<div class="flag-msg">${esc(f.text)}</div>`).join(''); }
+      let rawChartHtml = '';
+      if (pr.rawChart && pr.rawChart.rows && pr.rawChart.rows.length) {
+        rawChartHtml = '<div class="matrix-note">📋 <strong>Full Rate Reference — All Microns</strong> (Payment Term adds, Discount subtracts, shown in ₹ off the margin-applied Rate)</div>'
+          + '<div class="matrix-wrap">' + renderRawChartTable(pr.rawChart) + '</div>'
+          + '<div class="matrix-foot" style="font-weight:800;font-size:15px;color:var(--text);">All Prices are exclusive of 18% GST</div>'
+          + (pr.matrixNote ? pr.matrixNote.split('||').map(t => '<div class="matrix-foot" style="font-weight:800;font-size:15px;font-style:italic;color:var(--text);">' + esc(t) + '</div>').join('') : '');
+      }
+      return priceHtml + metaHtml + tallyHtml + oneTimeHtml + warnHtml + flagsHtml + rawChartHtml;
+    }
+
+    function renderRateMatrix(r) {
+      if (r.pricing.matrixGroup && r.pricing.matrixGroup.length) {
+        const catLabel = r.pricing.matrixTitle ? esc(r.pricing.matrixTitle) : ((r.product && r.product.categoryMain) ? esc(r.product.categoryMain.toUpperCase()) : 'RATE CHART');
+        let html = '<div class="matrix-note">📋 <strong>Full Rate Chart — ' + catLabel + '</strong></div>';
+        r.pricing.matrixGroup.forEach(function (entry, idx) {
+          const m = entry.matrix;
+          const headCells = m.terms.map(t => `<th>${esc(t)}</th>`).join('');
+          const body = m.rows.map(row => {
+            const cells = row.cells.map(c => {
+              if (c.rate == null) return `<td>—</td>`;
+              const main = `₹ ${inr(c.rate, 0)}`;
+              const sub = c.boxRate != null ? `<div class="mx-sub">Box: ₹ ${inr(c.boxRate, 0)}</div>` : '';
+              return `<td>${main}${sub}</td>`;
+            }).join('');
+            return `<tr><td class="mx-qty">${esc(row.label)}</td>${cells}</tr>`;
+          }).join('');
+          const contextHtml = (entry.context && entry.context.length)
+            ? '<div style="font-size:12px;color:var(--dim);font-weight:600;margin-bottom:6px;line-height:1.6;">' + entry.context.map(c => esc(c)).join('<br/>') + '</div>'
+            : '';
+          html += `<div style="margin-top:${idx ? 18 : 0}px;">
+    <div style="font-weight:800;font-size:14px;color:var(--primary-darker);margin-bottom:4px;">${esc(entry.coreLabel)}</div>
+    ${contextHtml}
+    <div class="matrix-wrap"><table class="htab matrix-tab"><thead><tr><th>Qty Bracket</th>${headCells}</tr></thead><tbody>${body}</tbody></table></div>
+  </div>`;
+        });
+        html += '<div class="matrix-foot" style="font-weight:800;font-size:15px;color:var(--text);">All Prices are exclusive of 18% GST</div>';
+        return html;
+      }
+      if (r.pricing.rawChart && r.pricing.rawChart.rows && r.pricing.rawChart.rows.length) {
+        const catLabel = r.pricing.matrixTitle ? esc(r.pricing.matrixTitle) : ((r.product && r.product.categoryMain) ? esc(r.product.categoryMain.toUpperCase()) : 'RATE CHART');
+        return '<div class="matrix-note">📋 <strong>Full Rate Chart — ' + catLabel + '</strong></div>'
+          + '<div class="matrix-wrap">' + renderRawChartTable(r.pricing.rawChart) + '</div>'
+          + '<div class="matrix-foot" style="font-weight:800;font-size:15px;color:var(--text);">All Prices are exclusive of 18% GST</div>'
+          + (r.pricing.matrixNote ? r.pricing.matrixNote.split('||').map(t => '<div class="matrix-foot" style="font-weight:800;font-size:15px;font-style:italic;color:var(--text);">' + esc(t) + '</div>').join('') : '');
+      }
+      const m = r.pricing.matrix; const p = r.product;
+      if (!m || !m.rows || !m.rows.length) return '<div class="pending-msg"><strong>No rate structure available for this product.</strong></div>';
+      const uom = m.uom || p.uom || 'Unit';
+      const titlePart = r.pricing.matrixTitle ? ' — ' + esc(r.pricing.matrixTitle) : '';
+      const head = m.terms.map(t => `<th class="num">${esc(t)}</th>`).join('');
+      const body = m.rows.map(row => {
+        const cells = row.cells.map(c => {
+          if (c.rate == null) return `<td class="num mx-na" title="${esc(c.error || '')}">—</td>`;
+          const main = `₹ ${inr(c.rate, 0)}`;
+          const sub = c.boxRate != null ? `<div class="mx-sub">Box: ₹ ${inr(c.boxRate, 0)}</div>` : '';
+          return `<td class="num mx-rate">${main}${sub}</td>`;
+        }).join('');
+        return `<tr><td class="mx-qty">${esc(row.label)}</td>${cells}</tr>`;
+      }).join('');
+      return `
+        <div class="matrix-note">📋 <strong>Full rate structure${titlePart}</strong> — quantity is 0, so every quantity bracket × payment term combination is shown below. Enter a quantity to get a single final rate.</div>
+          <div class="matrix-wrap">
+            <table class="htab matrix-tab">
+              <thead><tr><th>Quantity Bracket</th>${head}</tr></thead>
+              <tbody>${body}</tbody>
+            </table>
+          </div>
+            <div class="matrix-foot" style="font-weight:800;font-size:15px;color:var(--text);">All Prices are exclusive of 18% GST</div>
+          ${r.pricing.matrixNote ? r.pricing.matrixNote.split('||').map(t => '<div class="matrix-foot" style="font-weight:800;font-size:15px;font-style:italic;color:var(--text);">' + esc(t) + '</div>').join('') : ''}`;
+    }
+
+    function renderBuildup(pr) {
+      if (!pr.breakdown || !pr.breakdown.length) return '<div class="buildup-empty">No build-up data.</div>';
+      const rows = pr.breakdown.map(b => { const rightHtml = (b.note != null && b.note !== '') ? `<span class="bk-value bk-note">${esc(b.note)}</span>` : `<span class="bk-value">₹ ${inr(b.value, b.highlight ? 0 : 2)}</span>`; const labelLc = String(b.label || '').toLowerCase(); const isIncoming = labelLc.indexOf('incoming') >= 0; return `<div class="bk-row ${b.highlight ? 'highlight' : ''} ${b.subtotal ? 'subtotal' : ''} ${b.blocked ? 'blocked' : ''} ${isIncoming ? 'has-incoming' : ''}"><span class="bk-sign">${esc(b.sign || '')}</span><span class="bk-label">${esc(b.label)}</span>${rightHtml}</div>`; }).join('');
+      return `<div class="breakdown" style="margin-top:0">${rows}</div>`;
+    }
+
+    function esc(s) { if (s == null) return ''; return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+    function gst() { return '<span class="gst-tag">+GST @18%</span>'; }
+    function inr(n, decimals) { if (n == null || isNaN(Number(n))) return '0'; const d = decimals == null ? 0 : decimals; return Number(n).toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+    function showLoader(show) { document.getElementById('loader').classList.toggle('show', show); }
+    function toast(msg, kind) { const el = document.createElement('div'); el.className = 'toast ' + (kind || ''); el.textContent = msg; document.getElementById('toastStack').appendChild(el); setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 200); }, 2800); }
+
+
+
+    // ─────────────────────────────────────────────
+    // QUOTATION SYSTEM
+    // ─────────────────────────────────────────────
+    let _qtNo = null;
+    let _qtHasEmail = false;
+
+    function openSendQuotation() {
+      if (!STATE.cart.length) { toast('Add at least one product to the quotation first', 'error'); return; }
+
+      const badLines = STATE.cart.filter(l => l.error);
+      if (badLines.length) {
+        toast(badLines.length + ' line(s) have errors — fix or remove them before sending', 'error');
+        return;
+      }
+
+      const party = STATE.selParty || {};
+      const manual = !STATE.selParty;
+      const email = (party.email || '').trim();
+      _qtHasEmail = !!email;
+
+      const isChartQuote = (STATE.cart[0] && STATE.cart[0].isMatrix);
+      google.script.run.withSuccessHandler(qtNo => {
+        _qtNo = qtNo;
+        document.getElementById("qtModalTitle").innerHTML = isChartQuote ? '📄 Send Rate Chart' : '📄 Send Quotation';
+        document.getElementById("qtModalNo").textContent = qtNo;
+        const qtSendLabel = document.getElementById('qtSendBtnLabel');
+        if (qtSendLabel) qtSendLabel.textContent = isChartQuote ? 'Send Chart via Email' : 'Send via Email';
+        document.getElementById("qtEmail").value = email;
+        document.getElementById("qtGSTIN").value = party.gstin || '';
+        document.getElementById("qtStateName").value = party.stateName || '';
+        document.getElementById("qtStateCode").value = party.stateCode || '';
+        document.getElementById("qtValidity").value = "7";
+
+        document.getElementById("qtManualParty").style.display = manual ? "" : "none";
+        if (manual) {
+          ['qtmName', 'qtmAddress', 'qtmGST', 'qtmMobile', 'qtmTransport'].forEach(id => {
+            const el = document.getElementById(id); el.value = ''; el.classList.remove('qt-err');
+          });
+          // Manual entry: the email box is the source of truth, so no MASTER_CLIENTS warning.
+          document.getElementById("qtNoEmailWarn").style.display = "none";
+          document.getElementById("qtSendBtn").disabled = false;
+        } else {
+          document.getElementById("qtNoEmailWarn").style.display = _qtHasEmail ? "none" : "flex";
+          document.getElementById("qtSendBtn").disabled = !_qtHasEmail;
+        }
+
+        const t = cartTotals();
+        const showTerm = !isPartyMode();
+        const rows = STATE.cart.map((l, i) => {
+          const amt = Number(l.rateExGST) * Number(l.qty);
+          return `<tr>
+        <td>${i + 1}</td>
+        <td>${esc(l.productName)}</td>
+        <td class="num">${esc(l.qty)} ${esc(l.uom)}</td>
+        ${showTerm ? `<td style="font-size:11px">${esc(l.paymentTerm)}</td>` : ''}
+        <td class="num">₹ ${inr(l.rateExGST, 2)}</td>
+        <td class="num"><strong>₹ ${inr(amt, 2)}</strong></td>
+      </tr>`;
+        }).join('');
+
+        document.getElementById("qtSummaryBox").innerHTML = `
+      <div style="margin-bottom:10px;"><strong>Party:</strong> ${manual ? '<span style="color:#565959;">entered manually below</span>' : esc(party.name)}</div>
+      ${isPartyMode() ? `<div style="margin-bottom:10px;"><strong>Payment Term:</strong> ${esc(party.payment || '—')} <span style="color:#565959;">(party-wise)</span></div>` : ''}
+      <table class="qt-items-tab">
+        <thead><tr><th>#</th><th>Product</th><th class="num">Qty</th>${showTerm ? '<th>Term</th>' : ''}<th class="num">Rate</th><th class="num">Amount</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div class="qt-sb-row"><span>Products Subtotal (Ex-GST)</span><span>₹ ${inr(t.exg, 2)}</span></div>
+      ${t.oneTime > 0 ? `<div class="qt-sb-row"><span>One-Time Charges</span><span>₹ ${inr(t.oneTime, 2)}</span></div>` : ''}
+      <div class="qt-sb-row"><span>GST @ ${GST_PCT}%</span><span>₹ ${inr(t.gst, 2)}</span></div>
+      <div class="qt-sb-row"><span>Grand Total (Incl. GST)</span><span>₹ ${inr(t.grand, 2)}</span></div>`;
+
+        document.getElementById("qtModalOverlay").classList.add("open");
+      }).withFailureHandler(e => toast("Failed to get quotation number: " + e.message, "error"))
+        .getNextQuotationNumber();
+    }
+
+    function closeQtModal() {
+      document.getElementById("qtModalOverlay").classList.remove("open");
+    }
+
+    function _manualPartyActive() {
+      return !STATE.selParty;
+    }
+
+    function _validateManualParty() {
+      if (!_manualPartyActive()) return true;
+      const el = document.getElementById("qtmName");
+      el.classList.remove('qt-err');
+      if (!el.value.trim()) {
+        el.classList.add('qt-err');
+        el.focus();
+        toast('Enter the customer / party name', 'error');
+        return false;
+      }
+      return true;
+    }
+
+    function _buildQtPayload() {
+      const manual = _manualPartyActive();
+      const party = STATE.selParty || {};
+      const user = STATE.user || {};
+      const t = cartTotals();
+      const mv = id => (document.getElementById(id).value || '').trim();
+
+      return {
+        qtNo: _qtNo,
+        partyName: manual ? mv("qtmName") : (party.name || ""),
+        partyEmail: document.getElementById("qtEmail").value.trim(),
+        partyAddress: manual ? mv("qtmAddress") : (party.address || ""),
+        partyGST: document.getElementById("qtGSTIN").value.trim(),
+        partyStateName: document.getElementById("qtStateName").value.trim(),
+        partyStateCode: document.getElementById("qtStateCode").value.trim(),
+        partyMobile: manual ? mv("qtmMobile") : (party.mobile || ""),
+        isManualParty: manual,
+        gstPct: GST_PCT,
+        paymentTerm: isPartyMode() ? (party.payment || "") : "",
+        termSource: isPartyMode() ? "party" : "product",
+        deliveryTerm: manual ? mv("qtmTransport") : (party.transport || ""),
+        validityDays: parseInt(document.getElementById("qtValidity").value) || 7,
+        sentBy: user.name || user.email || "",
+        sentByEmail: user.email || "",
+        grandTotal: t.grand,
+        items: STATE.cart.map(l => ({
+          sku: l.sku,
+          productName: l.productName,
+          qty: l.qty,
+          uom: l.uom,
+          rateExGST: l.rateExGST,
+          paymentTerm: l.paymentTerm,
+          breakdown: l.breakdown || [],
+          oneTime: l.oneTime || null,
+          tallyAlias: l.tallyAlias || "",
+          packing: l.packing || "",
+          identity1: l.identity1 || "",
+          identity2: l.identity2 || "",
+          hsnSac: l.hsnSac || "",
+          isMatrix: l.isMatrix || false,
+          matrix: l.matrix || null,
+          rawChart: l.rawChart || null,
+          category: l.category || '',
+          matrixNote: l.matrixNote || '',
+          matrixGroup: l.matrixGroup || null,
+          matrixTitle: l.matrixTitle || ''
+        }))
+      };
+    }
+
+    function doPreviewQuotation() {
+      if (!_validateManualParty()) return;
+      const btn = document.getElementById("qtPreviewBtn");
+      const sp = document.getElementById("qtPreviewSpinner");
+      btn.disabled = true;
+      sp.style.display = "inline";
+
+      const payload = _buildQtPayload();
+      if (!payload.items || !payload.items.length) {
+        btn.disabled = false;
+        sp.style.display = "none";
+        toast("Error: No line items in the quotation.", "error");
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          sp.style.display = "none";
+          if (res && res.ok) {
+            toast(`PDF ready: ${res.qtNo} (${res.lineCount} items) — opening…`, "success");
+            setTimeout(() => {
+              const a = document.createElement('a');
+              a.href = res.pdfUrl;
+              a.target = '_blank';
+              a.rel = 'noopener noreferrer';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+            }, 300);
+          } else {
+            const errMsg = (res && res.error) ? res.error : "Unknown error — check Apps Script logs";
+            toast("PDF Error: " + errMsg, "error");
+            console.error("PDF generation failed:", res);
+          }
+        })
+        .withFailureHandler(e => {
+          btn.disabled = false;
+          sp.style.display = "none";
+          toast("Error: " + e.message, "error");
+          console.error("GAS call failed:", e);
+        })
+        .generateQuotationPDF(payload);
+    }
+
+    function doSendQuotation() {
+      if (!_validateManualParty()) return;
+      const emailVal = document.getElementById("qtEmail").value.trim();
+      if (!emailVal) {
+        toast("No email address available to send.", "error");
+        return;
+      }
+      const btn = document.getElementById("qtSendBtn");
+      const sp = document.getElementById("qtSendSpinner");
+      btn.disabled = true;
+      sp.style.display = "inline";
+
+      const payload = _buildQtPayload();
+      if (!payload.items || !payload.items.length) {
+        btn.disabled = false;
+        sp.style.display = "none";
+        toast("Error: No line items in the quotation.", "error");
+        return;
+      }
+
+      // Step 1: generate PDF, then send email
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res.ok) {
+            btn.disabled = false;
+            sp.style.display = "none";
+            toast("PDF Error: " + res.error, "error");
+            return;
+          }
+          // Step 2: send email
+          google.script.run
+            .withSuccessHandler(emailRes => {
+              btn.disabled = false;
+              sp.style.display = "none";
+              if (emailRes.ok) {
+                toast(`Quotation ${res.qtNo} sent successfully!`, "success");
+                closeQtModal();
+                STATE.cart = [];
+                renderCart();
+              } else {
+                toast("Email Error: " + emailRes.error, "error");
+              }
+            })
+            .withFailureHandler(e => {
+              btn.disabled = false;
+              sp.style.display = "none";
+              toast("Error: " + e.message, "error");
+            })
+            .sendQuotationEmail({
+              qtNo: res.qtNo,
+              partyName: payload.partyName,
+              partyEmail: payload.partyEmail,
+              pdfUrl: res.pdfUrl,
+              sentByEmail: payload.sentByEmail,
+              grandTotal: res.grandTotal,
+              items: payload.items
+            });
+        })
+        .withFailureHandler(e => {
+          btn.disabled = false;
+          sp.style.display = "none";
+          toast("Error: " + e.message, "error");
+        })
+        .generateQuotationPDF(payload);
+    }
+
+    // ─────────────────────────────────────────────
+    // LIGHTBOX
+    // ─────────────────────────────────────────────
+    let _lbPhotos = [];
+    let _lbIdx = 0;
+
+    function openLightbox(photos, idx) {
+      _lbPhotos = photos.filter(Boolean);
+      _lbIdx = idx || 0;
+      _renderLightbox();
+      document.getElementById("lightboxOverlay").classList.add("open");
+      document.addEventListener("keydown", _lbKeyHandler);
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightboxOverlay").classList.remove("open");
+      document.removeEventListener("keydown", _lbKeyHandler);
+    }
+
+    function lbNav(dir) {
+      _lbIdx = (_lbIdx + dir + _lbPhotos.length) % _lbPhotos.length;
+      _renderLightbox();
+    }
+
+    function _renderLightbox() {
+      document.getElementById("lightboxImg").src = _lbPhotos[_lbIdx];
+      document.getElementById("lbCounter").textContent = `${_lbIdx + 1} / ${_lbPhotos.length}`;
+      document.getElementById("lbPrev").style.display = _lbPhotos.length > 1 ? "flex" : "none";
+      document.getElementById("lbNext").style.display = _lbPhotos.length > 1 ? "flex" : "none";
+    }
+
+    function _lbKeyHandler(e) {
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") lbNav(-1);
+      if (e.key === "ArrowRight") lbNav(1);
+    }
+
+    // Close lightbox on overlay click
+    document.getElementById("lightboxOverlay").addEventListener("click", function (e) {
+      if (e.target === this) closeLightbox();
+    });
+
+    document.getElementById("cartModalOverlay").addEventListener("click", function (e) {
+      if (e.target === this) closeCartModal();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && document.getElementById("cartModalOverlay").classList.contains("open")) {
+        closeCartModal();
+      }
+    });
+
+    // ─────────────────────────────────────────────
+    // MASTER SHEET EDITOR (admin only)
+    // ─────────────────────────────────────────────
+    function openMasterEditor() {
+      if (!STATE.user.isAdmin) { toast('Admins only', 'error'); return; }
+      document.getElementById('mainView').style.display = 'none';
+      document.getElementById('masterEditorSection').style.display = '';
+      const sel = document.getElementById('masterSheetSelect');
+      sel.innerHTML = '<option>Loading sheets…</option>';
+      showLoader(true);
+      google.script.run
+        .withSuccessHandler(names => {
+          showLoader(false);
+          if (!names || !names.length) { sel.innerHTML = '<option value="">— No sheets found —</option>'; return; }
+          sel.innerHTML = names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+          const preferred = names.includes('STRETCH_FILM') ? 'STRETCH_FILM' : names[0];
+          sel.value = preferred;
+          loadMasterGrid(preferred);
+        })
+        .withFailureHandler(err => { showLoader(false); toast('Could not load sheet list: ' + err.message, 'error'); })
+        .getMasterSheetNames(STATE.sessionToken);
+    }
+
+    function closeMasterEditor() {
+      if (STATE.master.dirty && !confirm('You have unsaved changes. Close without saving?')) return;
+      document.getElementById('masterEditorSection').style.display = 'none';
+      document.getElementById('mainView').style.display = '';
+    }
+
+    function onMasterSheetChange() {
+      const sel = document.getElementById('masterSheetSelect');
+      if (STATE.master.dirty && !confirm('You have unsaved changes on "' + STATE.master.sheetName + '". Switch sheets without saving?')) {
+        sel.value = STATE.master.sheetName;
+        return;
+      }
+      loadMasterGrid(sel.value);
+    }
+
+    function loadMasterGrid(sheetName) {
+      showLoader(true);
+      google.script.run
+        .withSuccessHandler(res => {
+          showLoader(false);
+          if (res.error) { toast(res.error, 'error'); document.getElementById('masterGridTable').innerHTML = ''; return; }
+          STATE.master.sheetName = res.sheetName;
+          STATE.master.grid = res.grid;
+          STATE.master.dirty = false;
+          renderMasterGrid();
+        })
+        .withFailureHandler(err => { showLoader(false); toast('Load failed: ' + err.message, 'error'); })
+        .getMasterSheetGrid(sheetName, STATE.sessionToken);
+    }
+
+    function renderMasterGrid() {
+      const grid = STATE.master.grid;
+      const table = document.getElementById('masterGridTable');
+      if (!grid || !grid.length) { table.innerHTML = ''; return; }
+      const header = grid[0];
+      let html = '<thead><tr>';
+      header.forEach((h, c) => {
+        if (c < 2) {
+          html += `<th class="master-head-cell">${esc(h)}</th>`;
+        } else {
+          html += `<th><input type="text" value="${esc(h)}" placeholder="Variant name…" onchange="updateMasterCell(0,${c},this.value)" />
+            <button class="master-col-del" title="Delete this variant column" onclick="deleteMasterColumn(${c})">✕</button></th>`;
+        }
+      });
+      html += '<th></th></tr></thead><tbody>';
+      for (let r = 1; r < grid.length; r++) {
+        const row = grid[r];
+        html += '<tr>';
+        header.forEach((h, c) => {
+          const val = row[c] != null ? row[c] : '';
+          if (c === 0) {
+            const valTrim = String(val || '').trim();
+            const isKnown = MASTER_CATEGORY_OPTIONS.includes(valTrim);
+            const blankOpt = `<option value="" ${!valTrim ? 'selected' : ''}>— Select —</option>`;
+            const opts = MASTER_CATEGORY_OPTIONS.map(o => `<option value="${esc(o)}" ${valTrim === o ? 'selected' : ''}>${esc(o)}</option>`).join('');
+            const unknownOpt = (valTrim && !isKnown) ? `<option value="${esc(valTrim)}" selected>${esc(valTrim)}</option>` : '';
+            html += `<td><select onchange="updateMasterCell(${r},0,this.value)">${blankOpt}${opts}${unknownOpt}</select></td>`;
+          } else {
+            html += `<td><input type="text" value="${esc(val)}" onchange="updateMasterCell(${r},${c},this.value)" /></td>`;
+          }
+        });
+        html += `<td style="text-align:center;"><button class="master-row-del" title="Delete this row" onclick="deleteMasterRow(${r})">🗑</button></td></tr>`;
+      }
+      html += '</tbody>';
+      table.innerHTML = html;
+    }
+
+    function updateMasterCell(r, c, value) {
+      if (!STATE.master.grid[r]) return;
+      STATE.master.grid[r][c] = value;
+      STATE.master.dirty = true;
+    }
+
+    function addMasterRow() {
+      const colCount = (STATE.master.grid[0] || []).length || 2;
+      const newRow = new Array(colCount).fill('');
+      newRow[0] = 'Price';
+      STATE.master.grid.push(newRow);
+      STATE.master.dirty = true;
+      renderMasterGrid();
+    }
+
+    function deleteMasterRow(r) {
+      if (r === 0) return; // never delete the header row
+      if (!confirm('Delete this row? This cannot be undone once you Save Changes.')) return;
+      STATE.master.grid.splice(r, 1);
+      STATE.master.dirty = true;
+      renderMasterGrid();
+    }
+
+    function addMasterColumn() {
+      const name = prompt('New variant column name (e.g. 2" CORE, PLAIN, etc.):');
+      if (!name || !name.trim()) return;
+      STATE.master.grid.forEach((row, i) => { row.push(i === 0 ? name.trim() : ''); });
+      STATE.master.dirty = true;
+      renderMasterGrid();
+    }
+
+    function deleteMasterColumn(c) {
+      if (c < 2) return; // never delete Category/HEAD columns
+      const colName = STATE.master.grid[0][c];
+      if (!confirm('Delete the "' + colName + '" column from every row? This cannot be undone once you Save Changes.')) return;
+      STATE.master.grid.forEach(row => { row.splice(c, 1); });
+      STATE.master.dirty = true;
+      renderMasterGrid();
+    }
+
+    function discardMasterChanges() {
+      if (STATE.master.dirty && !confirm('Discard all unsaved changes and reload from the sheet?')) return;
+      loadMasterGrid(STATE.master.sheetName);
+    }
+
+    function saveMasterGrid() {
+      if (!STATE.master.sheetName) return;
+      showLoader(true);
+      google.script.run
+        .withSuccessHandler(res => {
+          showLoader(false);
+          if (!res.ok) { toast('Save failed: ' + res.error, 'error'); return; }
+          STATE.master.dirty = false;
+          toast('Saved "' + STATE.master.sheetName + '" (' + res.rows + ' rows × ' + res.cols + ' cols)', 'success');
+          loadMasterGrid(STATE.master.sheetName); // reload to confirm exact saved state
+        })
+        .withFailureHandler(err => { showLoader(false); toast('Save failed: ' + err.message, 'error'); })
+        .saveMasterSheetGrid(STATE.master.sheetName, STATE.master.grid, STATE.sessionToken);
+    }
+
+  </script>
+</body>
+
+</html>
