@@ -387,14 +387,10 @@ function getExtraInputs(sku) {
     }
 
     if (cat === 'EPE FOAM' || cat === 'EPE_FOAM') {
-        // Master workbook column name is "ROLLS - <thickness>" / "SHEETS - <thickness>".
-        const subE = String(product.categorySub || '').trim().toUpperCase();
-        const isRollE = (subE === 'ROLL FORM');
-        const isSheetE = (subE === 'SHEET FORM');
-        if (!isRollE && !isSheetE) return [];
-        const thicknessE = String(product.variantType || '').trim().toUpperCase();
-        if (!thicknessE) return [];
-        const colNameE = (isRollE ? 'ROLLS' : 'SHEETS') + ' - ' + thicknessE;
+        // Master column is "ROLL FORM" / "SHEET FORM", matched from Category_Sub.
+        const formE = _epeForm(product);
+        if (!formE) return [];
+        const colNameE = formE.colName;
         const mIncE = _masterGetValue('EPE_FOAM', 'INCOMING', colNameE);
         const sheetHasIncoming = mIncE.ok && !isNaN(Number(mIncE.value)) && Number(mIncE.value) > 0;
         if (sheetHasIncoming) return [];
@@ -1484,16 +1480,11 @@ function getPaymentTerms(sku) {
         return ['PAYMENT ON PROFORMA'];
     }
 
-    // EPE FOAM — Master workbook only, column is "ROLLS/SHEETS - <thickness>"
+    // EPE FOAM — Master workbook, column is "ROLL FORM" / "SHEET FORM" (from Category_Sub)
     if (cat === 'EPE FOAM' || cat === 'EPE_FOAM') {
-        const subE = String(product.categorySub || '').trim().toUpperCase();
-        const isRollE = (subE === 'ROLL FORM');
-        const isSheetE = (subE === 'SHEET FORM');
-        if (!isRollE && !isSheetE) return [];
-        const thicknessE = String(product.variantType || '').trim().toUpperCase();
-        if (!thicknessE) return [];
-        const colNameE = (isRollE ? 'ROLLS' : 'SHEETS') + ' - ' + thicknessE;
-        const mTerms = _masterGetCreditTerms('EPE_FOAM', colNameE);
+        const formE = _epeForm(product);
+        if (!formE) return [];
+        const mTerms = _masterGetCreditTerms('EPE_FOAM', formE.colName);
         return mTerms ? Object.keys(mTerms) : [];
     }
 
@@ -2100,8 +2091,8 @@ function _readStrapQtyTable(sheetName, sub, variant) {
 // Translates the old ROLL FORM/SHEET FORM variant into the Master sheet's ROLLS/SHEETS header.
 function _epeMasterVariantName(variant) {
     const v = _normTight(variant);
-    if (v === 'rollform' || v === 'rolls' || v === 'roll') return 'ROLLS';
-    if (v === 'sheetform' || v === 'sheets' || v === 'sheet') return 'SHEETS';
+    if (v === 'rollform' || v === 'rolls' || v === 'roll') return 'ROLL FORM';
+    if (v === 'sheetform' || v === 'sheets' || v === 'sheet') return 'SHEET FORM';
     return null;
 }
 
@@ -2116,7 +2107,7 @@ function _readEpeCreditTerms(sheetName, variant) {
 
 function _readEpeRollsQtyTable(sheetName) {
     // MASTER-FIRST
-    const _m = _masterGetQtyTable(sheetName, 'ROLLS');
+    const _m = _masterGetQtyTable(sheetName, 'ROLL FORM');
     if (_m) return _m;
     const data = _readRaw(sheetName);
     const out = [];
@@ -2271,12 +2262,8 @@ function _qtyBracketsFor(product, map) {
         }
 
         if (cat === 'EPE FOAM' || cat === 'EPE_FOAM') {
-            let v = String(product.categorySub || '').trim();
-            if (_epeVariantCol(v) === -1) v = String(product.variantType || '').trim();
-            const vt = _normTight(v);
-            if (vt === 'rollform' || vt === 'rolls' || vt === 'roll') {
-                return _readEpeRollsQtyTable('EPE_FOAM');
-            }
+            const formQ = _epeForm(product);
+            if (formQ && formQ.isRoll) return _readEpeRollsQtyTable('EPE_FOAM');
             return ANY;
         }
 
@@ -3141,7 +3128,9 @@ const _PRICING_HANDLERS = {
         }
         const v = _normTight(variantRaw);
         const isRolls = (v === 'rollform' || v === 'rolls' || v === 'roll');
-        const sheetIncoming = _readEpeCellByCol(sheetName, 'INCOMING', col);
+        const mv = _epeMasterVariantName(variantRaw);
+        const _mI = mv ? _masterGetValue(sheetName, 'INCOMING', mv) : { ok: false };
+        const sheetIncoming = _mI.ok ? _mI.value : _readEpeCellByCol(sheetName, 'INCOMING', col);
         let incoming;
         let incomingSource;
         if (sheetIncoming !== null && sheetIncoming !== '' && !isNaN(Number(sheetIncoming)) && Number(sheetIncoming) > 0) {
@@ -3156,12 +3145,14 @@ const _PRICING_HANDLERS = {
         const breakdown = [];
         breakdown.push({ label: 'Incoming' + (incomingSource === 'sheet' ? ' (from sheet)' : ' (entered by staff)'), value: incoming, sign: '=' });
         if (isRolls) {
-            const margin = Number(_readEpeCellByCol(sheetName, 'MARGIN', col) || 0);
+            const _mM = mv ? _masterGetValue(sheetName, 'MARGIN', mv) : { ok: false };
+            const margin = Number((_mM.ok ? _mM.value : _readEpeCellByCol(sheetName, 'MARGIN', col)) || 0);
             if (!margin) return { configured: true, error: 'Could not read MARGIN for ROLLS from EPE_FOAM sheet.', finalRate: null, breakdown: [] };
             sellingPrice = incoming + margin;
             breakdown.push({ label: 'Margin (flat ₹)', value: margin, sign: '+' });
         } else {
-            const marginPct = Number(_readEpeCellByCol(sheetName, 'MARGIN', col) || 0);
+            const _mP = mv ? _masterGetValue(sheetName, 'MARGIN', mv) : { ok: false };
+            const marginPct = _mP.ok ? _parsePctValue(_mP.value) : Number(_readEpeCellByCol(sheetName, 'MARGIN', col) || 0);
             if (!marginPct) return { configured: true, error: 'Could not read MARGIN for SHEETS from EPE_FOAM sheet.', finalRate: null, breakdown: [] };
             sellingPrice = incoming * (1 + marginPct);
             breakdown.push({ label: 'Margin (' + (marginPct * 100).toFixed(0) + '%)', value: incoming * marginPct, sign: '+' });
@@ -3767,13 +3758,11 @@ function _buildPpStrappingChart(product, sheetName) {
 // quantity discount at all (cells read "NO QUANTITY DISCOUNT", not a number) —
 // so SHEETS charts show a single flat row with no bracket section.
 function _buildEpeFoamChart(product, sheetName) {
-    const sub = String(product.categorySub || '').trim().toUpperCase();
-    const isRoll = (sub === 'ROLL FORM');
-    const isSheet = (sub === 'SHEET FORM');
-    if (!isRoll && !isSheet) return null;
-    const thickness = String(product.variantType || '').trim().toUpperCase();
-    if (!thickness) return null;
-    const colName = (isRoll ? 'ROLLS' : 'SHEETS') + ' - ' + thickness;
+    const form = _epeForm(product);
+    if (!form) return null;
+    const isRoll = form.isRoll;
+    const isSheet = !form.isRoll;
+    const colName = form.colName;
 
     const mInc = _masterGetValue(sheetName, 'INCOMING', colName);
     if (!mInc.ok || isNaN(Number(mInc.value))) return null;
@@ -3996,6 +3985,19 @@ function _findCorrugatedRow(sheetName, productName) {
 }
 
 // ─── EPE FOAM HELPERS ─────────────────────────────────────────────────────────
+
+// EPE_FOAM master columns are now just "ROLL FORM" / "SHEET FORM" (no thickness).
+// Matched against Category_Sub in INVENTORY_CURRENT_STOCK (Variant_Type as fallback).
+// Returns { colName, isRoll } or null.
+function _epeForm(product) {
+    const cands = [product && product.categorySub, product && product.variantType];
+    for (let i = 0; i < cands.length; i++) {
+        const v = _normTight(String(cands[i] || ''));
+        if (v === 'rollform' || v === 'rolls' || v === 'roll') return { colName: 'ROLL FORM', isRoll: true };
+        if (v === 'sheetform' || v === 'sheets' || v === 'sheet') return { colName: 'SHEET FORM', isRoll: false };
+    }
+    return null;
+}
 
 function _epeVariantCol(variant) {
     const v = _normTight(variant);
