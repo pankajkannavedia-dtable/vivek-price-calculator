@@ -3084,13 +3084,13 @@ const _PRICING_HANDLERS = {
     },
 
     corrugatedBoxes: function (product, qty, paymentTerm, sheetName, extras) {
-        const productName = String(product.name || '').trim();
-        if (!productName) return { configured: true, error: 'Product name is missing.', finalRate: null, breakdown: [] };
-        // MASTER-FIRST
-        let match = _corrugatedMasterMatch(sheetName, productName);
-        if (!match) match = _findCorrugatedRow(sheetName, productName);
+        // Variant is read from Variant_Type in INVENTORY_CURRENT_STOCK and matched against
+        // the CORRUGATED_BOXES master column headers. No match -> no price / no chart.
+        const productName = String(product.variantType || '').trim();
+        if (!productName) return { configured: true, error: 'Variant_Type is empty for SKU ' + product.sku + '. Please set it to a CORRUGATED_BOXES variant.', finalRate: null, breakdown: [] };
+        const match = _corrugatedMasterMatch(sheetName, productName);
         if (!match) {
-            return { configured: true, error: 'No matching row found in CORRUGATED_BOXES sheet for "' + productName + '".', finalRate: null, breakdown: [] };
+            return { configured: true, error: 'Variant_Type "' + productName + '" not found in CORRUGATED_BOXES sheet.', finalRate: null, breakdown: [] };
         }
         const incoming = Number(match.incoming || 0);
         const margin = Number(match.margin || 0);
