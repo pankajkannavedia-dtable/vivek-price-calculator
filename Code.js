@@ -5227,7 +5227,7 @@ function generateQuotationPDF(payload) {
                 for (let i = 0; i < L.photos.length; i += 3) rows.push(L.photos.slice(i, i + 3));
                 const rowsHtml = rows.map(function (trio) {
                     const cells = trio.map(function (u) {
-                        return `<div style="flex:1;min-width:0;"><img src="${esc2(u)}" style="width:100%;height:240px;object-fit:cover;border:1px solid #D5D9D9;border-radius:6px;display:block;" /></div>`;
+                        return `<div style="flex:1;min-width:0;"><img src="${esc2(u)}" style="width:100%;height:240px;object-fit:contain;background:#fff;border:1px solid #D5D9D9;border-radius:6px;display:block;" /></div>`;
                     }).join('');
                     return `<div style="display:flex;gap:4px;margin-top:6px;width:100%;">${cells}</div>`;
                 }).join('');
