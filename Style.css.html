@@ -20,8 +20,8 @@
         --line-soft: #E8E8E8;
         --topbar-bg: #131921;
         --topbar-text: #FFFFFF;
-        --radius: 6px;
-        --radius-lg: 10px;
+        --radius: 0;
+        --radius-lg: 0;
         --shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
         --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.15);
         --top-h: 72px;
@@ -40,7 +40,7 @@
 
     .gst-tag {
         display: inline-block;
-        font-size: 0.62em;
+        font-size: 1.1rem;
         font-weight: 600;
         color: #9ca3af;
         margin-left: 5px;
@@ -71,7 +71,7 @@
 
     body {
         font-family: var(--fb);
-        font-size: 15px;
+        font-size: 1.1rem;
         color: var(--text);
         background: var(--bg);
         background-image: radial-gradient(circle at 20% 0%, rgba(86, 124, 142, 0.05) 0%, transparent 40%), radial-gradient(circle at 80% 100%, rgba(86, 124, 142, 0.03) 0%, transparent 40%);
@@ -111,7 +111,7 @@
     select,
     textarea {
         font-family: inherit;
-        font-size: 15px
+        font-size: 1.1rem
     }
 
     /* TOPBAR */
@@ -150,7 +150,7 @@
         width: auto;
         background: #fff;
         padding: 4px 10px;
-        border-radius: 9px;
+        border-radius: 0;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
         display: block;
     }
@@ -164,7 +164,7 @@
     .brand-text .b1 {
         font-family: var(--fh);
         font-weight: 600;
-        font-size: 0.72rem;
+        font-size: 1.1rem;
         line-height: 1;
         opacity: .85;
         letter-spacing: .8px;
@@ -187,8 +187,8 @@
     .clock {
         background: rgba(255, 255, 255, 0.14);
         padding: 8px 16px;
-        border-radius: 22px;
-        font-size: 14px;
+        border-radius: 0;
+        font-size: 1.1rem;
         font-weight: 500;
         display: flex;
         align-items: center;
@@ -200,8 +200,8 @@
         background: rgba(255, 255, 255, 0.14);
         color: #fff;
         padding: 8px 14px;
-        border-radius: 7px;
-        font-size: 14px;
+        border-radius: 0;
+        font-size: 1.1rem;
         font-weight: 600;
         display: flex;
         align-items: center;
@@ -218,8 +218,8 @@
     .role-pill {
         background: rgba(255, 255, 255, 0.16);
         padding: 7px 14px;
-        border-radius: 18px;
-        font-size: 12px;
+        border-radius: 0;
+        font-size: 1.1rem;
         font-weight: 700;
         letter-spacing: .6px;
         text-transform: uppercase;
@@ -268,7 +268,7 @@
     /* INPUT BAR */
     .input-bar {
         background: var(--surface);
-        border-radius: var(--radius-lg);
+        border-radius: 0;
         padding: 16px 18px;
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
         display: grid;
@@ -291,7 +291,7 @@
     }
 
     .input-bar label {
-        font-size: 12px;
+        font-size: 1.1rem;
         font-weight: 700;
         color: var(--primary);
         text-transform: uppercase;
@@ -302,9 +302,9 @@
     .input-bar select {
         padding: 11px 13px;
         border: 1.5px solid var(--line);
-        border-radius: 8px;
+        border-radius: 0;
         background: #fff;
-        font-size: 15px;
+        font-size: 1.1rem;
         outline: none;
         transition: .15s;
         color: var(--text);
@@ -320,9 +320,9 @@
         padding: 11px 24px;
         background: linear-gradient(135deg, var(--accent-dark), var(--accent));
         color: #fff;
-        border-radius: 8px;
+        border-radius: 0;
         font-weight: 700;
-        font-size: 15px;
+        font-size: 1.1rem;
         letter-spacing: .5px;
         transition: .18s;
         height: 46px;
@@ -355,7 +355,7 @@
     .extras-bar {
         background: linear-gradient(135deg, #fff 0%, var(--primary-lighter) 100%);
         border: 1.5px solid var(--primary);
-        border-radius: var(--radius-lg);
+        border-radius: 0;
         padding: 14px 18px;
         margin-bottom: 18px;
         display: flex;
@@ -384,7 +384,7 @@
         display: flex;
         align-items: center;
         gap: 8px;
-        font-size: 14px;
+        font-size: 1.1rem;
         font-weight: 700;
         color: var(--primary-darker);
         text-transform: uppercase;
@@ -410,7 +410,7 @@
     }
 
     .extras-fields label {
-        font-size: 12px;
+        font-size: 1.1rem;
         font-weight: 700;
         color: var(--primary);
         text-transform: uppercase;
@@ -427,16 +427,16 @@
         font-weight: 600;
         text-transform: none;
         letter-spacing: 0;
-        font-size: 11px;
+        font-size: 1.1rem;
         margin-left: 6px;
     }
 
     .extras-fields input {
         padding: 10px 13px;
         border: 1.5px solid var(--line);
-        border-radius: 7px;
+        border-radius: 0;
         background: #fff;
-        font-size: 15px;
+        font-size: 1.1rem;
         outline: none;
         font-family: var(--fh);
         font-weight: 600;
@@ -475,9 +475,9 @@
     .extras-fields select {
         padding: 10px 13px;
         border: 1.5px solid var(--line);
-        border-radius: 7px;
+        border-radius: 0;
         background: #fff;
-        font-size: 15px;
+        font-size: 1.1rem;
         outline: none;
         font-family: var(--fh);
         font-weight: 600;
@@ -494,9 +494,9 @@
     .readonly-display {
         padding: 10px 13px;
         border: 1.5px solid var(--primary-light);
-        border-radius: 7px;
+        border-radius: 0;
         background: var(--primary-lighter);
-        font-size: 15px;
+        font-size: 1.1rem;
         font-family: var(--fh);
         font-weight: 700;
         color: var(--primary-darker);
@@ -508,7 +508,7 @@
     .toggle-group {
         display: inline-flex;
         border: 1.5px solid var(--line);
-        border-radius: 7px;
+        border-radius: 0;
         overflow: hidden;
         background: #fff;
     }
@@ -519,7 +519,7 @@
         background: #fff;
         cursor: pointer;
         font-family: var(--fh);
-        font-size: 14px;
+        font-size: 1.1rem;
         font-weight: 600;
         color: var(--text-soft);
         transition: .15s;
@@ -547,8 +547,8 @@
         background: var(--primary);
         color: #fff;
         padding: 2px 9px;
-        border-radius: 11px;
-        font-size: 11px;
+        border-radius: 0;
+        font-size: 1.1rem;
         font-weight: 700;
         letter-spacing: .5px;
         margin-left: 4px;
@@ -558,16 +558,29 @@
         position: relative
     }
 
+    /* desktop: lay extras fields out in a 3-column grid so they fit in two rows */
+    @media(min-width:1101px) {
+        .extras-fields {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            align-items: start;
+        }
+
+        .extras-fields .field {
+            min-width: 0;
+        }
+    }
+
     .info-btn {
         width: 18px;
         height: 18px;
-        border-radius: 50%;
+        border-radius:0;
         background: var(--primary);
         color: #fff;
         font-family: 'Times New Roman', serif;
         font-style: italic;
         font-weight: 700;
-        font-size: 12px;
+        font-size: 1.1rem;
         line-height: 1;
         display: inline-flex;
         align-items: center;
@@ -593,10 +606,10 @@
         padding: 14px 16px;
         background: linear-gradient(135deg, #fff 0%, var(--primary-lighter) 100%);
         border: 1.5px solid var(--primary);
-        border-radius: 9px;
+        border-radius: 0;
         box-shadow: var(--shadow-lg);
         z-index: 60;
-        font-size: 14px;
+        font-size: 1.1rem;
         line-height: 1.55;
         color: var(--text);
         font-weight: 400;
@@ -655,7 +668,7 @@
         right: 0;
         background: #fff;
         border: 1.5px solid var(--primary);
-        border-radius: 9px;
+        border-radius: 0;
         box-shadow: var(--shadow-lg);
         height: 360px;
         max-height: 360px;
@@ -684,14 +697,14 @@
     .combo-item {
         padding: 10px 14px;
         cursor: pointer;
-        font-size: 14px;
+        font-size: 1.1rem;
         border-bottom: 1px solid var(--line-soft);
         display: flex;
         flex-direction: column;
         gap: 2px;
         transition: background .12s;
-        min-height: 54px;
-        max-height: 54px;
+        min-height: 70px;
+        max-height: 70px;
         overflow: hidden;
         position: relative;
     }
@@ -710,7 +723,7 @@
     .combo-item .ci-1 {
         font-weight: 600;
         color: var(--text);
-        font-size: 14px;
+        font-size: 1.1rem;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -718,7 +731,7 @@
     }
 
     .combo-item .ci-2 {
-        font-size: 12px;
+        font-size: 1.1rem;
         color: var(--dim);
         white-space: nowrap;
         overflow: hidden;
@@ -730,14 +743,14 @@
         padding: 20px;
         text-align: center;
         color: var(--dim);
-        font-size: 14px;
+        font-size: 1.1rem;
         font-style: italic
     }
 
     /* EMPTY HERO */
     .empty-hero {
         background: linear-gradient(135deg, #fff 0%, var(--primary-lighter) 100%);
-        border-radius: var(--r);
+        border-radius: 0;
         padding: 80px 24px;
         text-align: center;
         box-shadow: var(--shadow);
@@ -760,7 +773,7 @@
     }
 
     .empty-hero p {
-        font-size: 15px;
+        font-size: 1.1rem;
         color: var(--text-soft);
         max-width: 480px;
         margin: 0 auto;
@@ -776,7 +789,7 @@
 
     .card {
         background: var(--surface);
-        border-radius: var(--radius-lg);
+        border-radius: 0;
         padding: 18px 20px;
         box-shadow: var(--shadow);
         border: 1px solid var(--line-soft);
@@ -788,7 +801,7 @@
     }
 
     .card h3 {
-        font-size: 13px;
+        font-size: 1.1rem;
         color: var(--primary-darker);
         text-transform: uppercase;
         letter-spacing: .8px;
@@ -804,7 +817,7 @@
         width: 5px;
         height: 16px;
         background: linear-gradient(180deg, var(--amber) 0%, var(--amber-dark) 100%);
-        border-radius: 3px;
+        border-radius: 0;
     }
 
     .col-12 {
@@ -858,12 +871,12 @@
 
     .spec-mini {
         padding: 6px 8px;
-        border-radius: 6px;
+        border-radius: 0;
         background: var(--primary-lighter);
     }
 
     .spec-mini-l {
-        font-size: 11px;
+        font-size: 1.1rem;
         font-weight: 700;
         color: var(--primary);
         text-transform: uppercase;
@@ -871,7 +884,7 @@
     }
 
     .spec-mini-v {
-        font-size: 14px;
+        font-size: 1.1rem;
         font-weight: 600;
         color: var(--text);
         margin-top: 1px;
@@ -881,14 +894,14 @@
 
     .spec-big {
         padding: 10px 12px;
-        border-radius: 8px;
+        border-radius: 0;
         background: linear-gradient(135deg, var(--primary-lighter) 0%, #fff 100%);
         border: 1.5px solid var(--primary-light);
         margin-top: 4px
     }
 
     .spec-big-l {
-        font-size: 12px;
+        font-size: 1.1rem;
         font-weight: 700;
         color: var(--primary);
         text-transform: uppercase;
@@ -942,10 +955,10 @@
 
     .stock-badge {
         display: inline-block;
-        font-size: 11px;
+        font-size: 1.1rem;
         font-weight: 700;
         padding: 1px 6px;
-        border-radius: 4px;
+        border-radius: 0;
         margin-left: 5px;
         vertical-align: middle;
         letter-spacing: .3px;
@@ -993,7 +1006,7 @@
         flex: 1;
         min-width: 0;
         height: 260px;
-        border-radius: 10px;
+        border-radius: 0;
         background: linear-gradient(135deg, var(--bg) 0%, var(--primary-lighter) 100%);
         border: 1px solid var(--line);
         overflow: hidden;
@@ -1001,7 +1014,7 @@
         align-items: center;
         justify-content: center;
         color: var(--dim);
-        font-size: 12px;
+        font-size: 1.1rem;
     }
 
     .prod-photos-big .prod-photo img {
@@ -1014,7 +1027,7 @@
 
     .prod-photos-big .prod-photo.empty {
         font-style: italic;
-        font-size: 12px;
+        font-size: 1.1rem;
     }
 
     .prod-name-big {
@@ -1029,7 +1042,7 @@
     }
 
     .prod-sku-line {
-        font-size: 13px;
+        font-size: 1.1rem;
         font-weight: 700;
         color: var(--dim);
         text-transform: uppercase;
@@ -1040,12 +1053,12 @@
     }
 
     .prod-tally-alias {
-        font-size: 13px;
+        font-size: 1.1rem;
         font-weight: 600;
         color: var(--primary);
         background: var(--primary-lighter);
         border: 1px solid var(--primary-light);
-        border-radius: 16px;
+        border-radius: 0;
         padding: 4px 14px;
         margin-top: 8px;
         text-align: center;
@@ -1064,7 +1077,7 @@
     }
 
     .buildup-empty {
-        font-size: 13px;
+        font-size: 1.1rem;
         color: var(--dim);
         font-style: italic;
         padding: 12px 6px
@@ -1099,7 +1112,7 @@
 
     .stat {
         background: #fff;
-        border-radius: 9px;
+        border-radius: 0;
         padding: 13px 16px;
         border: 1px solid var(--line-soft);
         border-left: 4px solid var(--primary);
@@ -1112,7 +1125,7 @@
     }
 
     .stat .l {
-        font-size: 11px;
+        font-size: 1.1rem;
         color: var(--dim);
         text-transform: uppercase;
         letter-spacing: .6px;
@@ -1132,7 +1145,7 @@
         background: linear-gradient(135deg, var(--primary-darker) 0%, var(--primary) 50%, var(--primary-dark) 100%);
         color: #fff;
         padding: 28px 24px;
-        border-radius: var(--r);
+        border-radius: 0;
         text-align: center;
         position: relative;
         overflow: hidden;
@@ -1167,7 +1180,7 @@
     }
 
     .price-box .pl {
-        font-size: 13px;
+        font-size: 1.1rem;
         text-transform: uppercase;
         letter-spacing: 1px;
         opacity: .92;
@@ -1188,19 +1201,19 @@
         justify-content: center;
         gap: 32px;
         margin-top: 12px;
-        font-size: 14px;
+        font-size: 1.1rem;
         opacity: .95;
     }
 
     .price-box .pm strong {
         font-weight: 700;
         color: var(--amber);
-        font-size: 16px;
+        font-size: 1.1rem;
     }
 
     .price-box .pm-white {
         color: #fff !important;
-        font-size: 16px;
+        font-size: 1.1rem;
         padding-top: 14px;
         border-top: 1px solid rgba(255, 255, 255, 0.18);
     }
@@ -1214,7 +1227,7 @@
 
     .price-box .pm-white .pm-incl {
         color: rgba(255, 255, 255, 0.78) !important;
-        font-size: 13px
+        font-size: 1.1rem
     }
 
     .rate-meta-strip {
@@ -1227,12 +1240,12 @@
     .rate-meta-item {
         background: #ffffff;
         border: 1.5px solid var(--primary-light);
-        border-radius: 10px;
+        border-radius: 0;
         padding: 12px 14px;
     }
 
     .rate-meta-item .rmi-l {
-        font-size: 12px;
+        font-size: 1.1rem;
         font-weight: 700;
         color: var(--primary);
         text-transform: uppercase;
@@ -1250,7 +1263,7 @@
     }
 
     .price-box .pv-incl {
-        font-size: 16px;
+        font-size: 1.1rem;
         font-weight: 600;
         color: rgba(255, 255, 255, 0.88);
         margin-top: 2px;
@@ -1261,7 +1274,7 @@
 
     .price-box .pm-incl {
         display: block;
-        font-size: 14px;
+        font-size: 1.1rem;
         font-weight: 600;
         color: rgba(255, 255, 255, 0.80);
         margin-top: 3px;
@@ -1271,7 +1284,7 @@
     .price-box.bopp .pv-incl {
         margin-top: 6px;
         text-align: center;
-        font-size: 14px
+        font-size: 1.1rem
     }
 
     .price-box.bopp .pv-box,
@@ -1294,23 +1307,23 @@
     .price-box.bopp .row>div {
         padding: 14px 18px;
         background: rgba(255, 255, 255, 0.12);
-        border-radius: 10px;
+        border-radius: 0;
         border: 1px solid rgba(255, 255, 255, 0.18);
     }
 
     .pending-msg {
         background: linear-gradient(135deg, var(--amber-bg) 0%, #fff 100%);
         border: 1.5px solid var(--amber);
-        border-radius: 10px;
+        border-radius: 0;
         padding: 16px 20px;
         color: var(--amber-dark);
-        font-size: 14px;
+        font-size: 1.1rem;
         line-height: 1.55;
     }
 
     .pending-msg strong {
         display: block;
-        font-size: 15px;
+        font-size: 1.1rem;
         margin-bottom: 6px;
         color: var(--amber-dark);
     }
@@ -1318,13 +1331,13 @@
     .breakdown {
         margin-top: 16px;
         background: var(--primary-lighter);
-        border-radius: 9px;
+        border-radius: 0;
         padding: 14px 18px;
         border: 1px solid var(--primary-light);
     }
 
     .breakdown h4 {
-        font-size: 12px;
+        font-size: 1.1rem;
         color: var(--primary-darker);
         text-transform: uppercase;
         letter-spacing: .7px;
@@ -1339,7 +1352,7 @@
         align-items: center;
         padding: 7px 0;
         border-bottom: 1px dashed var(--primary-light);
-        font-size: 14px;
+        font-size: 1.1rem;
     }
 
     .bk-row:last-child {
@@ -1349,7 +1362,7 @@
     .bk-row .bk-sign {
         font-family: var(--fh);
         font-weight: 700;
-        font-size: 15px;
+        font-size: 1.1rem;
         color: var(--primary);
         text-align: center;
     }
@@ -1375,7 +1388,7 @@
         background: #fff;
         margin: 6px -10px 0;
         padding: 10px 14px;
-        border-radius: 7px;
+        border-radius: 0;
         border: 1.5px solid var(--success);
         border-bottom: none;
     }
@@ -1399,7 +1412,7 @@
         background: rgba(86, 124, 142, 0.06);
         margin: 4px -10px;
         padding: 9px 14px;
-        border-radius: 5px;
+        border-radius: 0;
         border-bottom: 1px solid var(--primary-light);
     }
 
@@ -1432,10 +1445,10 @@
         margin-top: 12px;
         background: linear-gradient(135deg, var(--amber-bg) 0%, #fff 100%);
         border: 1.5px solid var(--amber);
-        border-radius: 9px;
+        border-radius: 0;
         padding: 11px 16px;
         color: var(--amber-dark);
-        font-size: 14px;
+        font-size: 1.1rem;
         font-weight: 600;
         box-shadow: var(--shadow-amber);
     }
@@ -1444,7 +1457,7 @@
         margin-top: 14px;
         background: linear-gradient(135deg, #fff 0%, #fff 100%);
         border: 2px solid var(--amber);
-        border-radius: 10px;
+        border-radius: 0;
         padding: 14px 18px;
         display: flex;
         align-items: center;
@@ -1457,7 +1470,7 @@
     .one-time-card .ot-icon {
         width: 42px;
         height: 42px;
-        border-radius: 50%;
+        border-radius:0;
         background: linear-gradient(135deg, var(--amber) 0%, var(--amber-dark) 100%);
         display: flex;
         align-items: center;
@@ -1472,7 +1485,7 @@
     }
 
     .one-time-card .ot-label {
-        font-size: 12px;
+        font-size: 1.1rem;
         font-weight: 700;
         color: var(--amber-dark);
         text-transform: uppercase;
@@ -1480,7 +1493,7 @@
     }
 
     .one-time-card .ot-sub {
-        font-size: 13px;
+        font-size: 1.1rem;
         color: var(--text-soft);
         font-weight: 500;
         margin-top: 1px;
@@ -1496,7 +1509,7 @@
     }
 
     .one-time-card .ot-incl {
-        font-size: 12px;
+        font-size: 1.1rem;
         font-weight: 500;
         color: var(--amber-dark);
         margin-top: 2px;
@@ -1509,9 +1522,9 @@
         margin-top: 12px;
         background: #fff7ed;
         border: 1px solid #fdba74;
-        border-radius: 8px;
+        border-radius: 0;
         padding: 10px 14px;
-        font-size: 14px;
+        font-size: 1.1rem;
         color: #9a3412;
         display: flex;
         align-items: flex-start;
@@ -1527,9 +1540,9 @@
     .matrix-note {
         background: linear-gradient(135deg, var(--accent-light) 0%, #fff 100%);
         border: 1.5px solid var(--accent);
-        border-radius: 9px;
+        border-radius: 0;
         padding: 12px 16px;
-        font-size: 14px;
+        font-size: 1.1rem;
         color: var(--accent-dark);
         line-height: 1.5;
         margin-bottom: 14px;
@@ -1539,7 +1552,7 @@
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
         border: 1px solid var(--line);
-        border-radius: 9px;
+        border-radius: 0;
     }
 
     table.matrix-tab {
@@ -1583,7 +1596,7 @@
     }
 
     .matrix-tab .mx-sub {
-        font-size: 12px;
+        font-size: 1.1rem;
         font-weight: 500;
         color: var(--dim);
         margin-top: 2px;
@@ -1597,7 +1610,7 @@
 
     table.htab.matrix-tab th {
         font-weight: 900 !important;
-        font-size: 16px !important;
+        font-size: 1.1rem !important;
         background: #DCEEFB;
         color: #000 !important;
         letter-spacing: .6px;
@@ -1610,7 +1623,7 @@
 
     table.htab.matrix-tab td:first-child {
         font-weight: 800 !important;
-        font-size: 14px !important;
+        font-size: 1.1rem !important;
         text-align: center !important;
     }
 
@@ -1626,7 +1639,7 @@
     table.rc-table td:first-child,
     table.rc-table td:nth-child(2) {
         font-weight: 800 !important;
-        font-size: 15px !important;
+        font-size: 1.1rem !important;
         text-align: center !important;
         border-right: 2px solid var(--line, #D5D9D9);
     }
@@ -1663,7 +1676,7 @@
     }
 
     .matrix-foot {
-        font-size: 13px;
+        font-size: 1.1rem;
         color: var(--dim);
         margin-top: 10px;
     }
@@ -1674,7 +1687,7 @@
         }
 
         table.matrix-tab td.mx-rate {
-            font-size: 13px;
+            font-size: 1.1rem;
         }
     }
 
@@ -1683,9 +1696,9 @@
         padding: 11px 20px;
         background: linear-gradient(135deg, var(--primary-darker), var(--primary));
         color: #fff;
-        border-radius: 8px;
+        border-radius: 0;
         font-weight: 700;
-        font-size: 14px;
+        font-size: 1.1rem;
         letter-spacing: .4px;
         transition: .18s;
         height: 46px;
@@ -1724,10 +1737,10 @@
         align-items: center;
         gap: 9px;
         padding: 14px 22px;
-        border-radius: 32px;
+        border-radius: 0;
         background: linear-gradient(135deg, var(--accent-dark), var(--accent));
         color: #fff;
-        font-size: 15px;
+        font-size: 1.1rem;
         font-weight: 700;
         letter-spacing: .3px;
         box-shadow: 0 6px 22px rgba(240, 136, 4, 0.45);
@@ -1752,10 +1765,10 @@
     .cart-fab-badge {
         background: #fff;
         color: var(--accent-dark);
-        border-radius: 14px;
+        border-radius: 0;
         min-width: 26px;
         padding: 2px 8px;
-        font-size: 13px;
+        font-size: 1.1rem;
         font-weight: 800;
         text-align: center;
     }
@@ -1783,7 +1796,7 @@
             right: 14px;
             bottom: 14px;
             padding: 12px 18px;
-            font-size: 14px;
+            font-size: 1.1rem;
         }
 
         .cart-fab .cart-fab-label {
@@ -1800,9 +1813,9 @@
     .cart-term-banner {
         background: #fff;
         border: 1.5px solid var(--primary);
-        border-radius: 8px;
+        border-radius: 0;
         padding: 9px 14px;
-        font-size: 13px;
+        font-size: 1.1rem;
         color: var(--primary-darker);
         margin-bottom: 12px;
         font-weight: 600;
@@ -1813,7 +1826,7 @@
         -webkit-overflow-scrolling: touch;
         background: #fff;
         border: 1px solid var(--line);
-        border-radius: 9px;
+        border-radius: 0;
     }
 
     table.cart-tab {
@@ -1830,7 +1843,7 @@
     }
 
     table.cart-tab th {
-        font-size: 11px;
+        font-size: 1.1rem;
         letter-spacing: .4px;
     }
 
@@ -1874,7 +1887,7 @@
     }
 
     table.cart-tab td.c-sku {
-        font-size: 12px;
+        font-size: 1.1rem;
         color: var(--dim);
         word-break: break-word;
     }
@@ -1894,7 +1907,7 @@
     }
 
     table.cart-tab td.c-term {
-        font-size: 12px;
+        font-size: 1.1rem;
         color: var(--dim);
         word-break: break-word;
     }
@@ -1906,7 +1919,7 @@
 
     .c-warn {
         display: block;
-        font-size: 11px;
+        font-size: 1.1rem;
         color: var(--warn);
         font-weight: 600;
         margin-top: 2px;
@@ -1914,7 +1927,7 @@
 
     .c-onetime {
         display: block;
-        font-size: 11px;
+        font-size: 1.1rem;
         color: var(--accent-dark);
         font-weight: 600;
         margin-top: 2px;
@@ -1923,9 +1936,9 @@
     .c-btn {
         background: #fff;
         border: 1px solid var(--line);
-        border-radius: 5px;
+        border-radius: 0;
         padding: 4px 8px;
-        font-size: 12px;
+        font-size: 1.1rem;
         font-weight: 600;
         cursor: pointer;
         color: var(--dim);
@@ -1967,7 +1980,7 @@
     .c-bd-inner::before {
         content: 'RATE BUILD-UP';
         display: block;
-        font-size: 10px;
+        font-size: 1.1rem;
         font-weight: 700;
         color: var(--primary);
         letter-spacing: .6px;
@@ -1978,7 +1991,7 @@
         display: grid;
         grid-template-columns: 20px 1fr auto;
         gap: 8px;
-        font-size: 12px;
+        font-size: 1.1rem;
         padding: 4px 0;
         border-bottom: 1px dashed var(--primary-light);
     }
@@ -2001,7 +2014,7 @@
         margin-top: 14px;
         background: #fff;
         border: 1.5px solid var(--accent);
-        border-radius: 9px;
+        border-radius: 0;
         padding: 14px 18px;
         max-width: 380px;
         margin-left: auto;
@@ -2010,7 +2023,7 @@
     .cart-totals .ct-row {
         display: flex;
         justify-content: space-between;
-        font-size: 13px;
+        font-size: 1.1rem;
         padding: 4px 0;
         color: var(--dim);
     }
@@ -2024,7 +2037,7 @@
         border-top: 2px solid var(--accent);
         margin-top: 6px;
         padding-top: 8px;
-        font-size: 16px;
+        font-size: 1.1rem;
         font-weight: 800;
         color: var(--accent-dark);
     }
@@ -2039,13 +2052,13 @@
         text-align: center;
         color: var(--dim);
         font-style: italic;
-        font-size: 15px;
+        font-size: 1.1rem;
     }
 
     .qt-items-tab {
         width: 100%;
         border-collapse: collapse;
-        font-size: 13px;
+        font-size: 1.1rem;
         margin-bottom: 10px;
     }
 
@@ -2054,7 +2067,7 @@
         color: #fff;
         padding: 6px 8px;
         text-align: left;
-        font-size: 11px;
+        font-size: 1.1rem;
     }
 
     .qt-items-tab td {
@@ -2107,7 +2120,7 @@
             display: block;
             background: #fff;
             border: 1px solid var(--line);
-            border-radius: 9px;
+            border-radius: 0;
             padding: 10px 12px;
             margin-bottom: 9px;
         }
@@ -2132,7 +2145,7 @@
 
         table.cart-tab td::before {
             content: attr(data-l);
-            font-size: 11px;
+            font-size: 1.1rem;
             font-weight: 700;
             color: var(--primary);
             text-transform: uppercase;
@@ -2143,7 +2156,7 @@
         }
 
         table.cart-tab td.c-name {
-            font-size: 15px;
+            font-size: 1.1rem;
             border-bottom: 1px solid var(--line-soft);
             padding-bottom: 8px;
             margin-bottom: 4px;
@@ -2182,7 +2195,7 @@
     table.htab {
         width: 100%;
         border-collapse: collapse;
-        font-size: 14px
+        font-size: 1.1rem
     }
 
     table.htab th,
@@ -2198,7 +2211,7 @@
         color: var(--primary-darker);
         text-transform: uppercase;
         letter-spacing: .5px;
-        font-size: 12px;
+        font-size: 1.1rem;
     }
 
     table.htab tbody tr:hover {
@@ -2220,10 +2233,10 @@
         padding: 28px;
         text-align: center;
         color: var(--dim);
-        font-size: 14px;
+        font-size: 1.1rem;
         font-style: italic;
         background: var(--primary-lighter);
-        border-radius: 8px;
+        border-radius: 0;
     }
 
     .admin-only {
@@ -2238,8 +2251,8 @@
         background: linear-gradient(135deg, var(--amber) 0%, var(--amber-dark) 100%);
         color: #fff;
         padding: 3px 10px;
-        border-radius: 11px;
-        font-size: 11px;
+        border-radius: 0;
+        font-size: 1.1rem;
         font-weight: 700;
         letter-spacing: .5px;
         box-shadow: var(--shadow-amber);
@@ -2284,9 +2297,9 @@
         background: linear-gradient(135deg, var(--success) 0%, #0d8a3e 100%);
         color: #fff;
         padding: 8px 18px;
-        border-radius: 20px;
+        border-radius: 0;
         font-weight: 700;
-        font-size: 15px;
+        font-size: 1.1rem;
         display: inline-flex;
         align-items: center;
         gap: 7px;
@@ -2297,10 +2310,10 @@
         display: flex;
         align-items: center;
         gap: 7px;
-        font-size: 13px;
+        font-size: 1.1rem;
         background: #fff;
         padding: 6px 10px;
-        border-radius: 8px;
+        border-radius: 0;
         border: 1px solid var(--line);
     }
 
@@ -2312,8 +2325,8 @@
     .date-filter input {
         padding: 6px 9px;
         border: 1px solid var(--line);
-        border-radius: 5px;
-        font-size: 13px;
+        border-radius: 0;
+        font-size: 1.1rem;
         color: var(--text);
     }
 
@@ -2321,8 +2334,8 @@
         padding: 7px 14px;
         background: var(--primary);
         color: #fff;
-        border-radius: 6px;
-        font-size: 13px;
+        border-radius: 0;
+        font-size: 1.1rem;
         font-weight: 700;
         letter-spacing: .3px;
         transition: .15s;
@@ -2341,7 +2354,7 @@
 
     .party-cell {
         background: #fff;
-        border-radius: 9px;
+        border-radius: 0;
         padding: 12px 14px;
         border: 1px solid var(--line-soft);
         transition: .15s;
@@ -2354,7 +2367,7 @@
     }
 
     .party-cell .l {
-        font-size: 11px;
+        font-size: 1.1rem;
         color: var(--primary);
         text-transform: uppercase;
         letter-spacing: .6px;
@@ -2362,7 +2375,7 @@
     }
 
     .party-cell .v {
-        font-size: 15px;
+        font-size: 1.1rem;
         font-weight: 600;
         color: var(--text);
         margin-top: 4px;
@@ -2378,7 +2391,7 @@
         display: grid;
         grid-template-columns: 1fr 1fr;
         grid-template-rows: auto auto;
-        border-radius: 18px;
+        border-radius: 0;
         overflow: hidden;
         border: none;
         background: none;
@@ -2404,7 +2417,7 @@
     }
 
     .price-box-split .pbs-heading {
-        font-size: 14px;
+        font-size: 1.1rem;
         font-weight: 700;
         letter-spacing: .8px;
         text-transform: uppercase;
@@ -2423,13 +2436,13 @@
     }
 
     .price-box-split .pbs-incl {
-        font-size: 15px;
+        font-size: 1.1rem;
         color: rgba(255, 255, 255, 0.80);
         font-weight: 600;
     }
 
     .price-box-split .pbs-date {
-        font-size: 13px;
+        font-size: 1.1rem;
         color: rgba(255, 255, 255, 0.60);
         margin-top: 2px;
     }
@@ -2442,19 +2455,19 @@
         align-items: center;
         justify-content: center;
         gap: 10px;
-        font-size: 14px;
+        font-size: 1.1rem;
         font-weight: 600;
         color: rgba(255, 255, 255, 0.85);
     }
 
     .price-box-split .pbs-diff-val {
-        font-size: 17px;
+        font-size: 1.1rem;
         font-weight: 900;
         color: #ffd166;
     }
 
     .price-box .pl-big {
-        font-size: 14px;
+        font-size: 1.1rem;
         font-weight: 700;
         letter-spacing: .8px;
         opacity: .9
@@ -2534,9 +2547,9 @@
         background: #1f2937;
         color: #fff;
         padding: 11px 18px;
-        border-radius: 8px;
+        border-radius: 0;
         box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
-        font-size: 15px;
+        font-size: 1.1rem;
         min-width: 220px;
         max-width: 380px;
         animation: sli .2s ease-out;
@@ -2574,7 +2587,7 @@
         .toast {
             min-width: 0;
             max-width: none;
-            font-size: 14px;
+            font-size: 1.1rem;
             padding: 10px 14px;
         }
     }
@@ -2598,7 +2611,7 @@
         height: 36px;
         border: 4px solid var(--line);
         border-top-color: var(--primary);
-        border-radius: 50%;
+        border-radius:0;
         animation: spin .7s linear infinite
     }
 
@@ -2619,7 +2632,7 @@
     .tally-item {
         background: #fff;
         border: 1.5px solid var(--primary-light);
-        border-radius: 10px;
+        border-radius: 0;
         padding: 12px 16px;
         display: flex;
         flex-direction: column;
@@ -2628,7 +2641,7 @@
     }
 
     .tally-lbl {
-        font-size: 12px;
+        font-size: 1.1rem;
         font-weight: 700;
         color: var(--primary);
         text-transform: uppercase;
@@ -2636,7 +2649,7 @@
     }
 
     .tally-val {
-        font-size: 14px;
+        font-size: 1.1rem;
         font-weight: 500;
         color: var(--text);
         line-height: 1.55;
@@ -2655,7 +2668,7 @@
 
     ::-webkit-scrollbar-thumb {
         background: var(--primary-light);
-        border-radius: 5px;
+        border-radius: 0;
         border: 2px solid var(--bg)
     }
 
@@ -2711,7 +2724,7 @@
         }
 
         .brand-text .b1 {
-            font-size: 0.62rem;
+            font-size: 1.1rem;
         }
 
         .brand-text .b2 {
@@ -2723,13 +2736,13 @@
         }
 
         .role-pill {
-            font-size: 11px;
+            font-size: 1.1rem;
             padding: 5px 10px;
         }
 
         .topbar-btn {
             padding: 6px 10px;
-            font-size: 13px;
+            font-size: 1.1rem;
         }
 
         .main {
@@ -2761,7 +2774,7 @@
         .input-bar .add-btn {
             grid-column: span 2;
             height: 48px;
-            font-size: 15px;
+            font-size: 1.1rem;
         }
 
         .extras-bar {
@@ -2913,7 +2926,7 @@
         }
 
         .brand-text .b2 {
-            font-size: 1rem;
+            font-size: 1.1rem;
             margin-top: 0;
         }
 
@@ -2933,7 +2946,7 @@
             grid-template-columns: 1fr;
             gap: 8px;
             padding: 12px;
-            border-radius: 8px;
+            border-radius: 0;
             margin-bottom: 12px;
             position: relative;
             top: auto;
@@ -2954,7 +2967,7 @@
         .input-bar input,
         .input-bar select {
             padding: 12px 13px;
-            font-size: 16px;
+            font-size: 1.1rem;
         }
 
         /* 16px prevents iOS zoom */
@@ -2962,8 +2975,8 @@
         .input-bar .add-btn {
             grid-column: span 1;
             height: 50px;
-            font-size: 15px;
-            border-radius: 8px;
+            font-size: 1.1rem;
+            border-radius: 0;
         }
 
         .extras-bar {
@@ -2982,13 +2995,13 @@
 
         .extras-fields input,
         .extras-fields select {
-            font-size: 16px;
+            font-size: 1.1rem;
             padding: 11px 12px;
         }
 
         .toggle-group .toggle-opt {
             padding: 10px 14px;
-            font-size: 13px;
+            font-size: 1.1rem;
         }
 
         .grid {
@@ -3014,11 +3027,11 @@
         }
 
         .prod-name-big {
-            font-size: 16px;
+            font-size: 1.1rem;
         }
 
         .prod-sku-line {
-            font-size: 12px;
+            font-size: 1.1rem;
         }
 
         /* rate box */
@@ -3064,23 +3077,23 @@
 
         /* breakdown */
         .bk-row {
-            font-size: 13px;
+            font-size: 1.1rem;
             gap: 6px;
         }
 
         .bk-row .bk-value {
-            font-size: 13px;
+            font-size: 1.1rem;
         }
 
         .bk-row.highlight .bk-value {
-            font-size: 16px;
+            font-size: 1.1rem;
         }
 
         /* tables */
         table.htab th,
         table.htab td {
             padding: 8px 10px;
-            font-size: 13px;
+            font-size: 1.1rem;
         }
 
         .party-grid {
@@ -3092,11 +3105,11 @@
         }
 
         .party-card .pn {
-            font-size: 17px;
+            font-size: 1.1rem;
         }
 
         .party-card .pmobile {
-            font-size: 13px;
+            font-size: 1.1rem;
             padding: 7px 14px;
         }
 
@@ -3130,7 +3143,7 @@
         }
 
         .empty-hero p {
-            font-size: 14px;
+            font-size: 1.1rem;
         }
     }
 
@@ -3172,7 +3185,7 @@
 
     .qt-modal {
         background: #fff;
-        border-radius: 10px;
+        border-radius: 0;
         width: 100%;
         max-width: 560px;
         max-height: 90vh;
@@ -3189,7 +3202,7 @@
     .qt-modal-header {
         background: #131921;
         padding: 18px 22px;
-        border-radius: 10px 10px 0 0;
+        border-radius: 0;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -3197,14 +3210,14 @@
 
     .qt-modal-header h3 {
         color: #F08804;
-        font-size: 16px;
+        font-size: 1.1rem;
         font-weight: 700;
         margin: 0;
     }
 
     .qt-modal-header .qt-no-badge {
         color: #fff;
-        font-size: 12px;
+        font-size: 1.1rem;
         opacity: 0.8;
     }
 
@@ -3233,7 +3246,7 @@
 
     .qt-field-group label {
         display: block;
-        font-size: 11px;
+        font-size: 1.1rem;
         font-weight: 700;
         letter-spacing: 0.8px;
         text-transform: uppercase;
@@ -3246,8 +3259,8 @@
         width: 100%;
         padding: 10px 13px;
         border: 1.5px solid #D5D9D9;
-        border-radius: 6px;
-        font-size: 14px;
+        border-radius: 0;
+        font-size: 1.1rem;
         color: #0F1111;
         font-family: inherit;
         outline: none;
@@ -3268,10 +3281,10 @@
 
     .qt-summary-box {
         background: #F2F2F2;
-        border-radius: 6px;
+        border-radius: 0;
         padding: 14px 16px;
         margin-bottom: 16px;
-        font-size: 13px;
+        font-size: 1.1rem;
     }
 
     .qt-summary-box .qt-sb-row {
@@ -3285,7 +3298,7 @@
         border-bottom: none;
         font-weight: 700;
         color: #0F1111;
-        font-size: 14px;
+        font-size: 1.1rem;
         padding-top: 8px;
     }
 
@@ -3303,8 +3316,8 @@
 
     .qt-btn {
         padding: 10px 20px;
-        border-radius: 6px;
-        font-size: 14px;
+        border-radius: 0;
+        font-size: 1.1rem;
         font-weight: 600;
         cursor: pointer;
         border: none;
@@ -3353,22 +3366,21 @@
     .qt-no-email-warn {
         background: #FFF5F0;
         border: 1.5px solid #F08804;
-        border-radius: 6px;
+        border-radius: 0;
         padding: 12px 14px;
-        font-size: 13px;
+        font-size: 1.1rem;
         color: #B12704;
         margin-bottom: 14px;
-        display: flex;
-        align-items: flex-start;
-        gap: 8px;
+        display: block;
+        line-height: 1.5;
     }
 
     .qt-manual-head {
         background: linear-gradient(135deg, #E8F7FC 0%, #fff 100%);
         border: 1.5px solid #00A8E1;
-        border-radius: 6px;
+        border-radius: 0;
         padding: 10px 14px;
-        font-size: 13px;
+        font-size: 1.1rem;
         font-weight: 600;
         color: #005580;
         margin-bottom: 14px;
@@ -3386,7 +3398,7 @@
         height: 14px;
         border: 2px solid rgba(255, 255, 255, 0.3);
         border-top-color: #fff;
-        border-radius: 50%;
+        border-radius:0;
         animation: spin .7s linear infinite;
         vertical-align: middle;
         margin-right: 6px;
@@ -3401,8 +3413,8 @@
         background: linear-gradient(135deg, #C45500, #F08804);
         color: #fff;
         border: none;
-        border-radius: 6px;
-        font-size: 14px;
+        border-radius: 0;
+        font-size: 1.1rem;
         font-weight: 700;
         cursor: pointer;
         font-family: inherit;
@@ -3443,7 +3455,7 @@
         max-width: 92vw;
         max-height: 86vh;
         object-fit: contain;
-        border-radius: 4px;
+        border-radius: 0;
         box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6);
         transition: opacity .2s;
     }
@@ -3459,7 +3471,7 @@
         line-height: 1;
         width: 40px;
         height: 40px;
-        border-radius: 50%;
+        border-radius:0;
         cursor: pointer;
         display: flex;
         align-items: center;
@@ -3481,7 +3493,7 @@
         font-size: 28px;
         width: 48px;
         height: 48px;
-        border-radius: 50%;
+        border-radius:0;
         cursor: pointer;
         display: flex;
         align-items: center;
@@ -3508,14 +3520,101 @@
         left: 50%;
         transform: translateX(-50%);
         color: rgba(255, 255, 255, 0.7);
-        font-size: 13px;
+        font-size: 1.1rem;
         background: rgba(0, 0, 0, 0.5);
         padding: 4px 14px;
-        border-radius: 20px;
+        border-radius: 0;
     }
 
     /* Make product photos clickable */
     .prod-photo {
         cursor: zoom-in;
+    }
+    /* ── Larger text: rate build-up + quotation modals (desktop/tablet only) ── */
+    @media(min-width:769px) {
+        .bk-row .bk-label,
+        .bk-row .bk-value,
+        .bk-row .bk-sign,
+        .bk-row .bk-note {
+            font-size: 1.3rem;
+        }
+
+        .qt-modal-overlay {
+            padding: 14px;
+        }
+
+        /* html is zoomed 0.75, so vw/vh overshoot; size relative to the overlay instead */
+        .qt-modal,
+        .qt-modal.cart-modal {
+            width: 92%;
+            max-width: 1400px;
+            max-height: 100%;
+        }
+
+        /* wider columns so larger text and Edit/remove buttons fit without a horizontal scrollbar */
+        table.cart-tab {
+            min-width: 0;
+        }
+
+        table.cart-tab .col-sku { width: 120px; }
+        table.cart-tab .col-qty { width: 120px; }
+        table.cart-tab .col-term { width: 190px; }
+        table.cart-tab .col-rate { width: 140px; }
+        table.cart-tab .col-amt { width: 160px; }
+        table.cart-tab .col-act { width: 150px; }
+
+        .qt-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            column-gap: 14px;
+        }
+
+        .qt-grid .span2 {
+            grid-column: span 2;
+        }
+
+        /* buyer details: all five fields on one row */
+        .qt-grid.qt-grid-main {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
+
+        .qt-grid.qt-grid-main .span2 {
+            grid-column: span 1;
+        }
+
+        .qt-grid .qt-two-col {
+            display: contents;
+        }
+
+        .qt-grid .qt-field-group {
+            margin-bottom: 12px;
+        }
+
+        .qt-modal-header h3 {
+            font-size: 1.5rem;
+        }
+
+        .qt-modal-header .qt-no-badge,
+        .cart-term-banner,
+        .qt-summary-box,
+        .qt-summary-box .qt-sb-row:last-child,
+        .qt-no-email-warn,
+        .qt-field-group label,
+        .qt-field-group input,
+        .qt-field-group select,
+        .qt-btn,
+        .send-qt-btn,
+        table.cart-tab th,
+        table.cart-tab td,
+        table.cart-tab td.c-name,
+        table.cart-tab td.c-sku,
+        table.cart-tab td.c-rate,
+        table.cart-tab td.c-total,
+        table.cart-tab td.c-qty,
+        table.cart-tab td.c-term,
+        .cart-totals .ct-row,
+        .cart-totals .ct-grand {
+            font-size: 1.3rem;
+        }
     }
 </style>

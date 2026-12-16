@@ -1597,11 +1597,24 @@ function _requireAdmin(sessionToken) {
     return user;
 }
 
+// Working / legacy tabs that are not rate charts — kept out of the Manage Master dropdown.
+// Add a tab's name here (UPPERCASE) to hide it; remove it to show it again.
+const MASTER_EDITOR_HIDDEN_SHEETS = [
+    'ONLINE LISTING 16.1.25',
+    'BOPP TAPE WORKING',
+    'TOTAL_INCOMING',
+    '10 CARTONS',
+    'NEW 5 CARTONS 11/01/2024',
+    'OLD 5 CARTONS 10/01/2024'
+];
+
 function getMasterSheetNames(sessionToken) {
     _requireAdmin(sessionToken);
     const ss = _masterSS();
     if (!ss) return [];
-    return ss.getSheets().map(function (s) { return s.getName(); });
+    return ss.getSheets().map(function (s) { return s.getName(); }).filter(function (n) {
+        return MASTER_EDITOR_HIDDEN_SHEETS.indexOf(String(n).trim().toUpperCase()) === -1;
+    });
 }
 
 function getMasterSheetGrid(sheetName, sessionToken) {

@@ -13,7 +13,7 @@
     .master-editor{
       padding:16px 26px;
       background:var(--card, #fff);
-      height:calc(100vh - var(--top-h, 72px));
+      height:calc(100vh / 0.75 - var(--top-h, 72px)); /* html is zoom:.75, so vh must be compensated */
       box-sizing:border-box;
       display:flex;
       flex-direction:column;
@@ -28,19 +28,33 @@
       background:var(--card,#fff);
       flex-shrink:0;
     }
+    .master-toolbar{align-items:center;flex-wrap:nowrap;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line,#dde4ea);}
+    .master-sheet-field{display:flex;flex-direction:row;align-items:center;gap:10px;min-width:0;flex-shrink:0;}
+    .master-sheet-field label{white-space:nowrap;font-size:1.1rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--primary,#567c8e);}
+    .master-sheet-field select{
+      appearance:none;-webkit-appearance:none;
+      height:44px;min-width:220px;padding:0 40px 0 14px;font-size:1.3rem;font-weight:600;color:var(--text,#0f1111);
+      background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23567c8e' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;
+      border:1.5px solid var(--line,#dde4ea);border-radius:0;cursor:pointer;transition:border-color .15s,box-shadow .15s;
+    }
+    .master-sheet-field select:hover{border-color:var(--primary,#567c8e);}
+    .master-sheet-field select:focus{outline:none;border-color:var(--primary,#567c8e);box-shadow:0 0 0 3px rgba(86,124,142,.18);}
+    .master-actions{display:flex;gap:10px;flex-wrap:nowrap;align-items:center;margin-left:auto;}
+    .master-toolbar .master-btn,.master-toolbar .gen-btn{height:44px;}
+    .master-toolbar .master-btn,.master-toolbar .gen-btn{white-space:nowrap;flex-shrink:0;}
     .master-grid-wrap{
       flex:1;
       overflow:auto;
       border:1px solid var(--line,#dde4ea);
-      border-radius:8px;
+      border-radius:0;
       min-height:0;
     }
     table.master-tab{border-collapse:separate;border-spacing:0;width:100%;min-width:600px;table-layout:auto;}
     table.master-tab th,table.master-tab td{border-right:1px solid var(--line,#dde4ea);border-bottom:1px solid var(--line,#dde4ea);padding:0;background:#fff;}
     /* First two columns (Category/HEAD) stay at a fixed width, since sticky
        positioning needs a predictable size to freeze correctly */
-    table.master-tab th:first-child,table.master-tab td:first-child{width:140px;min-width:140px;max-width:140px;}
-    table.master-tab th:nth-child(2),table.master-tab td:nth-child(2){width:220px;min-width:220px;max-width:220px;}
+    table.master-tab th:first-child,table.master-tab td:first-child{width:190px;min-width:190px;max-width:190px;}
+    table.master-tab th:nth-child(2),table.master-tab td:nth-child(2){width:280px;min-width:280px;max-width:280px;}
     /* Variant columns size to their content (e.g. "PAYMENT ON PROFORMA" widens
        its column), with a sensible floor so an empty new row/column isn't collapsed */
     table.master-tab td input,table.master-tab td select{white-space:nowrap;}
@@ -58,7 +72,7 @@
       box-sizing:border-box;
       border:none;
       padding:9px 6px;
-      font-size:13px;
+      font-size:1.3rem;
       background:transparent;
       white-space:nowrap;
       min-width:90px;
@@ -71,7 +85,7 @@
     table.master-tab thead th input:placeholder-shown{
       background:#fff9db;
       border:1.5px solid #f0c419;
-      border-radius:5px;
+      border-radius:0;
     }
     table.master-tab thead th input:not(:placeholder-shown){
       background:#fff;
@@ -86,7 +100,7 @@
     }
     table.master-tab th:nth-child(2),table.master-tab td:nth-child(2){
       position:sticky;
-      left:140px;
+      left:190px;
       z-index:2;
       box-shadow:1px 0 0 var(--line,#dde4ea);
     }
@@ -94,23 +108,23 @@
       z-index:5; /* stays above both the sticky header row AND the sticky columns */
       background:var(--primary-lighter,#eaf1f5);
     }
-    table.master-tab td input,table.master-tab td select{width:100%;min-width:110px;box-sizing:border-box;border:none;padding:9px 6px;font-size:13px;background:transparent;display:block;height:100%;}
-    table.master-tab td:nth-child(2) input,table.master-tab td:nth-child(2) select{min-width:190px;}
+    table.master-tab td input,table.master-tab td select{width:100%;min-width:110px;box-sizing:border-box;border:none;padding:9px 6px;font-size:1.3rem;background:transparent;display:block;height:100%;}
+    table.master-tab td:nth-child(2) input,table.master-tab td:nth-child(2) select{min-width:260px;}
     table.master-tab td input:focus,table.master-tab td select:focus{outline:2px solid var(--primary,#567c8e);outline-offset:-2px;background:#fff;}
-    .master-col-del{position:absolute;top:2px;right:2px;background:#dc2626;color:#fff;border:none;border-radius:50%;width:16px;height:16px;font-size:10px;line-height:1;cursor:pointer;}
+    .master-col-del{position:absolute;top:2px;right:2px;background:#dc2626;color:#fff;border:none;border-radius:50%;width:16px;height:16px;font-size:1.1rem;line-height:1;cursor:pointer;}
     table.master-tab th:last-child,table.master-tab td:last-child{width:52px;}
     .master-row-del{
       background:#fff;
       color:#dc2626;
       border:1.5px solid #dc2626;
-      border-radius:6px;
+      border-radius:0;
       width:32px;
       height:32px;
       display:flex;
       align-items:center;
       justify-content:center;
       cursor:pointer;
-      font-size:14px;
+      font-size:1.3rem;
       margin:4px auto;
       transition:.15s;
     }
@@ -120,8 +134,8 @@
       background:var(--primary-darker,#2c4452);
       color:#fff;
       padding:9px 16px;
-      border-radius:7px;
-      font-size:14px;
+      border-radius:0;
+      font-size:1.3rem;
       font-weight:700;
       display:inline-flex;
       align-items:center;
@@ -139,21 +153,21 @@
 <body>
 
   <div id="loginScreen" style="display:none;position:fixed;inset:0;background:linear-gradient(135deg,#2c4452,#567c8e);z-index:9999;align-items:center;justify-content:center;">
-    <div style="background:#fff;border-radius:14px;padding:36px 32px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+    <div style="background:#fff;border-radius:0;padding:36px 32px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,0.3);">
       <div style="text-align:center;margin-bottom:22px;">
         <div style="font-size:28px;font-weight:800;color:#2c4452;">🔒 Sign In</div>
-        <div style="font-size:13px;color:#7a8896;margin-top:4px;">Price Calculator — Vivek Industries</div>
+        <div style="font-size:1.1rem;color:#7a8896;margin-top:4px;">Price Calculator — Vivek Industries</div>
       </div>
-      <div id="loginError" style="display:none;background:#fee2e2;color:#dc2626;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:14px;"></div>
+      <div id="loginError" style="display:none;background:#fee2e2;color:#dc2626;padding:10px 14px;border-radius:0;font-size:1.1rem;margin-bottom:14px;"></div>
       <div style="margin-bottom:14px;">
-        <label style="display:block;font-size:12px;font-weight:700;color:#567c8e;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Email or User ID</label>
-        <input id="loginIdentifier" type="text" placeholder="e.g. you@vivekindustries.biz or U001" style="width:100%;padding:11px 13px;border:1.5px solid #dde4ea;border-radius:8px;font-size:15px;" />
+        <label style="display:block;font-size:1.1rem;font-weight:700;color:#567c8e;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Email or User ID</label>
+        <input id="loginIdentifier" type="text" placeholder="e.g. you@vivekindustries.biz or U001" style="width:100%;padding:11px 13px;border:1.5px solid #dde4ea;border-radius:0;font-size:1.1rem;" />
       </div>
       <div style="margin-bottom:18px;">
-        <label style="display:block;font-size:12px;font-weight:700;color:#567c8e;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Password</label>
-        <input id="loginPassword" type="password" placeholder="Password" style="width:100%;padding:11px 13px;border:1.5px solid #dde4ea;border-radius:8px;font-size:15px;" />
+        <label style="display:block;font-size:1.1rem;font-weight:700;color:#567c8e;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Password</label>
+        <input id="loginPassword" type="password" placeholder="Password" style="width:100%;padding:11px 13px;border:1.5px solid #dde4ea;border-radius:0;font-size:1.1rem;" />
       </div>
-      <button id="loginBtn" onclick="doLogin()" style="width:100%;padding:12px;background:linear-gradient(135deg,#3d5d6e,#567c8e);color:#fff;border-radius:8px;font-weight:700;font-size:15px;letter-spacing:.3px;">Sign In</button>
+      <button id="loginBtn" onclick="doLogin()" style="width:100%;padding:12px;background:linear-gradient(135deg,#3d5d6e,#567c8e);color:#fff;border-radius:0;font-weight:700;font-size:1.1rem;letter-spacing:.3px;">Sign In</button>
     </div>
   </div>
 
@@ -181,15 +195,17 @@
 
   <div class="master-editor" id="masterEditorSection" style="display:none">
     <div class="master-toolbar" style="position:static;">
-      <div class="field" style="min-width:220px">
-        <label>Pricing Sheet</label>
+      <div class="field master-sheet-field">
+        <label for="masterSheetSelect">Pricing Sheet</label>
         <select id="masterSheetSelect" onchange="onMasterSheetChange()"></select>
       </div>
       <button class="master-btn" onclick="addMasterRow()">➕ Add Row</button>
       <button class="master-btn" onclick="addMasterColumn()">➕ Add Column</button>
-      <button class="master-btn danger" onclick="discardMasterChanges()">↩ Discard Changes</button>
-      <button class="gen-btn" onclick="saveMasterGrid()">💾 Save Changes</button>
-      <button class="master-btn danger" onclick="closeMasterEditor()">✖ Close</button>
+      <div class="master-actions">
+        <button class="master-btn danger" onclick="discardMasterChanges()">↩ Discard Changes</button>
+        <button class="gen-btn" onclick="saveMasterGrid()">💾 Save Changes</button>
+        <button class="master-btn danger" onclick="closeMasterEditor()">✖ Close</button>
+      </div>
     </div>
     <div class="master-grid-wrap">
       <table class="master-tab" id="masterGridTable"></table>
@@ -304,7 +320,7 @@
           <div class="ph">
             <div>
               <div class="pn" id="partyName">—</div>
-              <div style="font-size:14px;color:var(--dim);margin-top:2px" id="partyAddr">—</div>
+              <div style="font-size:1.1rem;color:var(--dim);margin-top:2px" id="partyAddr">—</div>
             </div>
             <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
               <span class="pmobile" id="partyMobile">📞 —</span>
@@ -424,11 +440,12 @@
           <div class="qt-manual-head">
             👤 No party selected — enter the customer details for this quotation
           </div>
-          <div class="qt-field-group">
+          <div class="qt-grid">
+          <div class="qt-field-group span2">
             <label>Customer / Party Name <span style="color:#B12704">*</span></label>
             <input type="text" id="qtmName" placeholder="e.g. Sharma Packaging Pvt Ltd" autocomplete="off" />
           </div>
-          <div class="qt-field-group">
+          <div class="qt-field-group span2">
             <label>Billing Address</label>
             <input type="text" id="qtmAddress" placeholder="Street, area, city — PIN" autocomplete="off" />
           </div>
@@ -442,12 +459,14 @@
               <input type="text" id="qtmMobile" placeholder="+91 …" autocomplete="off" />
             </div>
           </div>
-          <div class="qt-field-group">
+          <div class="qt-field-group span2">
             <label>Delivery / Transport Terms</label>
             <input type="text" id="qtmTransport" placeholder="e.g. Ex-works, To-pay, Freight paid" autocomplete="off" />
           </div>
+          </div>
         </div>
 
+        <div class="qt-grid qt-grid-main">
         <!-- Buyer tax details — always editable; prefilled from party record when available -->
         <div class="qt-two-col">
           <div class="qt-field-group">
@@ -461,7 +480,7 @@
         </div>
         <div class="qt-field-group">
           <label>State Code</label>
-          <input type="text" id="qtStateCode" placeholder="e.g. 36" autocomplete="off" style="max-width:120px;" />
+          <input type="text" id="qtStateCode" placeholder="e.g. 36" autocomplete="off" />
         </div>
 
         <!-- Fields -->
@@ -474,9 +493,10 @@
             <option value="45">45 Days</option>
           </select>
         </div>
-        <div class="qt-field-group">
+        <div class="qt-field-group span2">
           <label>Party Email</label>
           <input type="email" id="qtEmail" placeholder="Fetched from backend..." />
+        </div>
         </div>
       </div>
       <div class="qt-modal-footer">
@@ -665,7 +685,7 @@
       const drop = document.getElementById(prefix + 'Drop');
       let activeIdx = -1; let items = []; let renderTimer = null;
       function score(it, query) { if (!query) return 1; const q = query.toLowerCase().trim(); const fields = [mainText(it), subText(it)].concat([it.sku, it.name, it.identity1, it.identity2, it.tallyAlias].filter(Boolean)); const combined = fields.join(' ').toLowerCase(); if (combined.startsWith(q)) return 0.99; const words = q.split(/\s+/).filter(Boolean); if (words.length > 1 && words.every(w => combined.includes(w))) return 0.85; if (combined.includes(q)) return 0.7; if (words.some(w => combined.includes(w))) return 0.4; return 0; }
-      const ITEM_H = 54; const BUFFER = 10; let scrollTop = 0;
+      const ITEM_H = 70; const BUFFER = 10; let scrollTop = 0;
       function renderItems(query) { const all = getList() || []; if (query && query.trim()) { const scored = all.map(it => ({ it, s: score(it, query) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s); items = scored.map(x => x.it); } else { items = all; } activeIdx = items.length ? 0 : -1; renderVirtual(); }
       function renderVirtual() {
         if (!items.length) { drop.innerHTML = '<div class="combo-empty">No matches found</div>'; return; } const total = items.length; const totalH = total * ITEM_H; const visH = drop.clientHeight || 320; const start = Math.max(0, Math.floor(scrollTop / ITEM_H) - BUFFER); const end = Math.min(total, Math.ceil((scrollTop + visH) / ITEM_H) + BUFFER); let html = `<div style="height:${totalH}px;position:relative">`; for (let i = start; i < end; i++) {
@@ -1258,7 +1278,7 @@
         const amt = Number(l.rateExGST || 0) * Number(l.qty || 0);
         const warn = l.error ? `<span class="c-warn">⚠ ${esc(l.error)}</span>` : (l.termNote ? `<span class="c-warn">ℹ ${esc(l.termNote)}</span>` : '');
         const otTag = (l.oneTime && Number(l.oneTime.value) > 0) ? `<span class="c-onetime">+ ${esc(l.oneTime.label)}: ₹ ${inr(l.oneTime.value, 2)}</span>` : '';
-        const boxTag = l.boxRate != null ? `<div style="font-size:11px;color:var(--dim);font-weight:500">Box: ₹ ${inr(l.boxRate, 2)}</div>` : '';
+        const boxTag = l.boxRate != null ? `<div style="font-size:1.1rem;color:var(--dim);font-weight:500">Box: ₹ ${inr(l.boxRate, 2)}</div>` : '';
         html += `<tr>
       <td class="c-exp"><button class="c-btn exp" onclick="toggleLine(${l.lineId})" title="Rate build-up">${l.expanded ? '▾' : '▸'}</button></td>
       <td class="c-num">${i + 1}</td>
@@ -1354,7 +1374,7 @@
             return `<tr><td class="mx-qty">${esc(row.label)}</td>${cells}</tr>`;
           }).join('');
           const contextHtml = (entry.context && entry.context.length)
-            ? '<div style="font-size:11px;color:var(--dim);font-weight:600;margin-bottom:4px;line-height:1.5;">' + entry.context.map(c => esc(c)).join('<br/>') + '</div>'
+            ? '<div style="font-size:1.1rem;color:var(--dim);font-weight:600;margin-bottom:4px;line-height:1.5;">' + entry.context.map(c => esc(c)).join('<br/>') + '</div>'
             : '';
           return `<div style="margin-bottom:14px;"><div style="font-weight:800;color:var(--primary-darker);margin-bottom:3px;">${esc(entry.coreLabel)}</div>${contextHtml}<div style="overflow-x:auto"><table class="htab matrix-tab" style="margin:0"><thead><tr><th>Qty Bracket</th>${headCells}</tr></thead><tbody>${body}</tbody></table></div></div>`;
         }).join('');
@@ -1375,7 +1395,7 @@
         return `<tr><td class="mx-qty">${esc(row.label)}</td>${cells}</tr>`;
       }).join('');
       return `<div style="overflow-x:auto"><table class="htab matrix-tab" style="margin:0"><thead><tr><th>Qty Bracket</th>${head}</tr></thead><tbody>${body}</tbody></table></div>`
-        + (l.matrixNote ? l.matrixNote.split('||').map(t => '<div style="font-size:12px;font-weight:700;font-style:italic;color:var(--dim);margin-top:6px;">' + esc(t) + '</div>').join('') : '');
+        + (l.matrixNote ? l.matrixNote.split('||').map(t => '<div style="font-size:1.3rem;font-weight:700;font-style:italic;color:var(--dim);margin-top:6px;">' + esc(t) + '</div>').join('') : '');
     }
 
     function repriceCart() {
@@ -1555,7 +1575,7 @@
       if (r.party) {
         pa.hidden = false;
         document.getElementById('partyName').textContent = r.party.name;
-        document.getElementById('partyAddr').innerHTML = r.party.address ? `<span style="font-size:14px;color:var(--text);font-weight:500;line-height:1.6">${esc(r.party.address)}</span>` : '<span style="color:var(--dim)">—</span>';
+        document.getElementById('partyAddr').innerHTML = r.party.address ? `<span style="font-size:1.1rem;color:var(--text);font-weight:500;line-height:1.6">${esc(r.party.address)}</span>` : '<span style="color:var(--dim)">—</span>';
         const mob = (r.party.mobile || '').trim(); document.getElementById('partyMobile').innerHTML = mob ? `📞 <a href="tel:${esc(mob)}" style="color:#fff;font-weight:700;text-decoration:none">${esc(mob)}</a>` : '📞 —';
         document.getElementById('paPay').textContent = r.party.payment || '—'; document.getElementById('paDel').textContent = r.party.transport || '—';
         const em = (r.party.email || '').trim(); document.getElementById('paEmail').innerHTML = em ? `<a href="mailto:${esc(em)}" style="color:var(--primary);font-weight:600;text-decoration:none">${esc(em)}</a>` : '—';
@@ -1622,8 +1642,8 @@
       if (pr.rawChart && pr.rawChart.rows && pr.rawChart.rows.length) {
         rawChartHtml = '<div class="matrix-note">📋 <strong>Full Rate Reference — All Microns</strong> (Payment Term adds, Discount subtracts, shown in ₹ off the margin-applied Rate)</div>'
           + '<div class="matrix-wrap">' + renderRawChartTable(pr.rawChart) + '</div>'
-          + '<div class="matrix-foot" style="font-weight:800;font-size:15px;color:var(--text);">All Prices are exclusive of 18% GST</div>'
-          + (pr.matrixNote ? pr.matrixNote.split('||').map(t => '<div class="matrix-foot" style="font-weight:800;font-size:15px;font-style:italic;color:var(--text);">' + esc(t) + '</div>').join('') : '');
+          + '<div class="matrix-foot" style="font-weight:800;font-size:1.3rem;color:var(--text);">All Prices are exclusive of 18% GST</div>'
+          + (pr.matrixNote ? pr.matrixNote.split('||').map(t => '<div class="matrix-foot" style="font-weight:800;font-size:1.3rem;font-style:italic;color:var(--text);">' + esc(t) + '</div>').join('') : '');
       }
       return priceHtml + metaHtml + tallyHtml + oneTimeHtml + warnHtml + flagsHtml + rawChartHtml;
     }
@@ -1645,23 +1665,23 @@
             return `<tr><td class="mx-qty">${esc(row.label)}</td>${cells}</tr>`;
           }).join('');
           const contextHtml = (entry.context && entry.context.length)
-            ? '<div style="font-size:12px;color:var(--dim);font-weight:600;margin-bottom:6px;line-height:1.6;">' + entry.context.map(c => esc(c)).join('<br/>') + '</div>'
+            ? '<div style="font-size:1.1rem;color:var(--dim);font-weight:600;margin-bottom:6px;line-height:1.6;">' + entry.context.map(c => esc(c)).join('<br/>') + '</div>'
             : '';
           html += `<div style="margin-top:${idx ? 18 : 0}px;">
-    <div style="font-weight:800;font-size:14px;color:var(--primary-darker);margin-bottom:4px;">${esc(entry.coreLabel)}</div>
+    <div style="font-weight:800;font-size:1.1rem;color:var(--primary-darker);margin-bottom:4px;">${esc(entry.coreLabel)}</div>
     ${contextHtml}
     <div class="matrix-wrap"><table class="htab matrix-tab"><thead><tr><th>Qty Bracket</th>${headCells}</tr></thead><tbody>${body}</tbody></table></div>
   </div>`;
         });
-        html += '<div class="matrix-foot" style="font-weight:800;font-size:15px;color:var(--text);">All Prices are exclusive of 18% GST</div>';
+        html += '<div class="matrix-foot" style="font-weight:800;font-size:1.3rem;color:var(--text);">All Prices are exclusive of 18% GST</div>';
         return html;
       }
       if (r.pricing.rawChart && r.pricing.rawChart.rows && r.pricing.rawChart.rows.length) {
         const catLabel = r.pricing.matrixTitle ? esc(r.pricing.matrixTitle) : ((r.product && r.product.categoryMain) ? esc(r.product.categoryMain.toUpperCase()) : 'RATE CHART');
         return '<div class="matrix-note">📋 <strong>Full Rate Chart — ' + catLabel + '</strong></div>'
           + '<div class="matrix-wrap">' + renderRawChartTable(r.pricing.rawChart) + '</div>'
-          + '<div class="matrix-foot" style="font-weight:800;font-size:15px;color:var(--text);">All Prices are exclusive of 18% GST</div>'
-          + (r.pricing.matrixNote ? r.pricing.matrixNote.split('||').map(t => '<div class="matrix-foot" style="font-weight:800;font-size:15px;font-style:italic;color:var(--text);">' + esc(t) + '</div>').join('') : '');
+          + '<div class="matrix-foot" style="font-weight:800;font-size:1.3rem;color:var(--text);">All Prices are exclusive of 18% GST</div>'
+          + (r.pricing.matrixNote ? r.pricing.matrixNote.split('||').map(t => '<div class="matrix-foot" style="font-weight:800;font-size:1.3rem;font-style:italic;color:var(--text);">' + esc(t) + '</div>').join('') : '');
       }
       const m = r.pricing.matrix; const p = r.product;
       if (!m || !m.rows || !m.rows.length) return '<div class="pending-msg"><strong>No rate structure available for this product.</strong></div>';
@@ -1685,8 +1705,8 @@
               <tbody>${body}</tbody>
             </table>
           </div>
-            <div class="matrix-foot" style="font-weight:800;font-size:15px;color:var(--text);">All Prices are exclusive of 18% GST</div>
-          ${r.pricing.matrixNote ? r.pricing.matrixNote.split('||').map(t => '<div class="matrix-foot" style="font-weight:800;font-size:15px;font-style:italic;color:var(--text);">' + esc(t) + '</div>').join('') : ''}`;
+            <div class="matrix-foot" style="font-weight:800;font-size:1.3rem;color:var(--text);">All Prices are exclusive of 18% GST</div>
+          ${r.pricing.matrixNote ? r.pricing.matrixNote.split('||').map(t => '<div class="matrix-foot" style="font-weight:800;font-size:1.3rem;font-style:italic;color:var(--text);">' + esc(t) + '</div>').join('') : ''}`;
     }
 
     function renderBuildup(pr) {
@@ -1745,7 +1765,7 @@
           document.getElementById("qtNoEmailWarn").style.display = "none";
           document.getElementById("qtSendBtn").disabled = false;
         } else {
-          document.getElementById("qtNoEmailWarn").style.display = _qtHasEmail ? "none" : "flex";
+          document.getElementById("qtNoEmailWarn").style.display = _qtHasEmail ? "none" : "block";
           document.getElementById("qtSendBtn").disabled = !_qtHasEmail;
         }
 
@@ -1757,7 +1777,7 @@
         <td>${i + 1}</td>
         <td>${esc(l.productName)}</td>
         <td class="num">${esc(l.qty)} ${esc(l.uom)}</td>
-        ${showTerm ? `<td style="font-size:11px">${esc(l.paymentTerm)}</td>` : ''}
+        ${showTerm ? `<td style="font-size:1.1rem">${esc(l.paymentTerm)}</td>` : ''}
         <td class="num">₹ ${inr(l.rateExGST, 2)}</td>
         <td class="num"><strong>₹ ${inr(amt, 2)}</strong></td>
       </tr>`;
