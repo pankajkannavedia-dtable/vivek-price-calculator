@@ -1003,8 +1003,9 @@
     }
 
     .prod-photos-big .prod-photo {
-        flex: 1;
+        flex: 0 1 auto;
         min-width: 0;
+        max-width: 33%;
         height: 260px;
         border-radius: 0;
         background: linear-gradient(135deg, var(--bg) 0%, var(--primary-lighter) 100%);
@@ -1018,14 +1019,17 @@
     }
 
     .prod-photos-big .prod-photo img {
-        width: 100%;
+        width: auto;
         height: 100%;
+        max-width: 100%;
         object-fit: contain;
         background: #fff;
         display: block
     }
 
     .prod-photos-big .prod-photo.empty {
+        flex: 1;
+        max-width: none;
         font-style: italic;
         font-size: 1.1rem;
     }
