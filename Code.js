@@ -800,11 +800,11 @@ function getProductTallyInfo(sku) {
     try {
         const inv = _readSheet(SHEETS.INVENTORY).rows;
         const row = inv.find(r => String(r['SKU'] || '').trim() === String(sku || '').trim());
-        if (!row) return { soDesc: '', poDesc: '', tallyAlias: '' };
+        if (!row) return { soDesc: '', poDesc: '', tallyAlias: '', tallyNotes: '', tallyDesc: '' };
         const name = String(row['Product_Name'] || '').trim();
         const tallyMap = _buildTallyMap();
-        const tally = tallyMap[_norm(name)] || { so: '', po: '', alias: '' };
-        return { soDesc: tally.so, poDesc: tally.po, tallyAlias: tally.alias };
+        const tally = tallyMap[_norm(name)] || { so: '', po: '', alias: '', notes: '', desc: '' };
+        return { soDesc: tally.so, poDesc: tally.po, tallyAlias: tally.alias, tallyNotes: tally.notes, tallyDesc: tally.desc };
     } catch (e) {
         return { soDesc: '', poDesc: '', tallyAlias: '', error: e.message };
     }
@@ -835,7 +835,9 @@ function _buildTallyMap() {
         map[name] = {
             so: String(r['SO DESCRIPTION'] || r['SO Description'] || r['so_description'] || '').trim(),
             po: String(r['PO DESCRIPTION'] || r['PO Description'] || r['po_description'] || '').trim(),
-            alias: String(r['TALLY ALIAS'] || r['Tally Alias'] || r['tally_alias'] || '').trim()
+            alias: String(r['TALLY ALIAS'] || r['Tally Alias'] || r['tally_alias'] || '').trim(),
+            notes: String(r['TALLY NOTES'] || r['Tally Notes'] || r['TALLY_NOTES'] || '').trim(),
+            desc: String(r['TALLY DISCRIPTION'] || r['TALLY DESCRIPTION'] || r['TALLY_DESCRIPTION'] || r['Tally Description'] || '').trim()
         };
     });
     return map;

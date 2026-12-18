@@ -1069,6 +1069,23 @@
         letter-spacing: .3px;
     }
 
+    .prod-tally-extra {
+        margin-top: 6px;
+        white-space: pre-line;
+    }
+
+    #pTallyDesc {
+        color: #1B7F3B;
+        background: #E8F6EC;
+        border-color: #9BD3AD;
+    }
+
+    #pTallyNotes {
+        color: #B45309;
+        background: #FEF3E2;
+        border-color: #F2C48A;
+    }
+
     /* RATE BUILD-UP */
     .buildup-col {
         padding: 14px 14px;
@@ -2648,6 +2665,28 @@
         min-width: 0;
     }
 
+    .tally-bar-2 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .tally-item.tally-desc {
+        background: #E8F6EC;
+        border-color: #9BD3AD;
+    }
+
+    .tally-item.tally-desc .tally-lbl {
+        color: #1B7F3B;
+    }
+
+    .tally-item.tally-notes {
+        background: #FEF3E2;
+        border-color: #F2C48A;
+    }
+
+    .tally-item.tally-notes .tally-lbl {
+        color: #B45309;
+    }
+
     .tally-lbl {
         font-size: 1.1rem;
         font-weight: 700;
@@ -2873,7 +2912,8 @@
             font-size: 34px;
         }
 
-        .tally-bar {
+        .tally-bar,
+        .tally-bar-2 {
             grid-template-columns: 1fr;
         }
 
@@ -3070,7 +3110,8 @@
             grid-template-columns: 1fr;
         }
 
-        .tally-bar {
+        .tally-bar,
+        .tally-bar-2 {
             grid-template-columns: 1fr;
         }
 

@@ -287,6 +287,8 @@
           <div class="prod-name-big" id="pName">—</div>
           <div class="prod-sku-line" id="pSku">—</div>
           <div class="prod-tally-alias" id="pTallyAlias" style="display:none"></div>
+          <div class="prod-tally-alias prod-tally-extra" id="pTallyDesc" style="display:none"></div>
+          <div class="prod-tally-alias prod-tally-extra" id="pTallyNotes" style="display:none"></div>
         </div>
 
         <div class="card col-3 buildup-col admin-only" id="buildupCard">
@@ -1525,12 +1527,19 @@
       // FIX: SO/PO/Tally alias also removed from the bulk product list — fetch lazily here
       const tallyAliasElEarly = document.getElementById('pTallyAlias');
       if (tallyAliasElEarly) tallyAliasElEarly.style.display = 'none';
+      ['pTallyDesc', 'pTallyNotes'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = 'none'; });
       google.script.run
         .withSuccessHandler(ti => {
           if (!STATE.lastResult || STATE.lastResult.product.sku !== p.sku) return; // stale response guard
           p.soDesc = ti.soDesc || '';
           p.poDesc = ti.poDesc || '';
           p.tallyAlias = ti.tallyAlias || '';
+          p.tallyDesc = ti.tallyDesc || '';
+          p.tallyNotes = ti.tallyNotes || '';
+          [['pTallyDesc', 'Tally Description', ti.tallyDesc], ['pTallyNotes', 'Tally Notes', ti.tallyNotes]].forEach(([id, lbl, val]) => {
+            const e = document.getElementById(id);
+            if (e) { e.textContent = val ? lbl + ': ' + val : ''; e.style.display = val ? '' : 'none'; }
+          });
           const tallyAliasEl = document.getElementById('pTallyAlias');
           if (tallyAliasEl) { tallyAliasEl.textContent = p.tallyAlias ? 'Tally Alias: ' + p.tallyAlias : ''; tallyAliasEl.style.display = p.tallyAlias ? '' : 'none'; }
           // Refresh the tally bar in the rate card if it's already rendered
@@ -1639,6 +1648,8 @@
       // Always show all 3 tabs regardless of empty values
       const tallyItems3 = [{ k: 'SO Description', v: p.soDesc || '—', mkey: 'SO Description' }, { k: 'PO Description', v: p.poDesc || '—', mkey: 'PO Description' }, { k: 'Tally Alias', v: p.tallyAlias || '—', mkey: 'Tally Alias' }];
       let tallyHtml = `<div class="tally-bar" data-perm-section="so_po_tally">${tallyItems3.map(t => `<div class="tally-item" data-meta-key="${esc(t.mkey)}"><div class="tally-lbl">${esc(t.k)}</div><div class="tally-val">${esc(t.v)}</div></div>`).join('')}</div>`;
+      const tallyItems2 = [{ k: 'Tally Description', v: p.tallyDesc || '—', mkey: 'Tally Description', cls: 'tally-desc' }, { k: 'Tally Notes', v: p.tallyNotes || '—', mkey: 'Tally Notes', cls: 'tally-notes' }];
+      tallyHtml += `<div class="tally-bar tally-bar-2" data-perm-section="so_po_tally">${tallyItems2.map(t => `<div class="tally-item ${t.cls}" data-meta-key="${esc(t.mkey)}"><div class="tally-lbl">${esc(t.k)}</div><div class="tally-val">${esc(t.v)}</div></div>`).join('')}</div>`;
       let oneTimeHtml = ''; if (pr.oneTime && pr.oneTime.value > 0) { oneTimeHtml = `<div class="one-time-card"><div class="ot-icon">🛢️</div><div class="ot-text"><div class="ot-label">${esc(pr.oneTime.label)}</div><div class="ot-sub">Independent of product cost — does NOT affect per-unit rate</div></div><div class="ot-amount">₹ ${inr(pr.oneTime.value)}${gst()}<div class="ot-incl">Incl. GST: ₹ ${inr(Number(pr.oneTime.value) * 1.18, 2)}</div></div></div>`; }
       let warnHtml = ''; if (pr.warnings && pr.warnings.length) { warnHtml = pr.warnings.map(w => `<div class="warn-note">${esc(w)}</div>`).join(''); }
       let flagsHtml = ''; if (pr.flags && pr.flags.length) { flagsHtml = pr.flags.filter(f => f && f.text).map(f => `<div class="flag-msg">${esc(f.text)}</div>`).join(''); }
