@@ -353,10 +353,14 @@
               <div class="v" id="paDel">—</div>
             </div>
             <div class="party-cell">
+              <div class="l">Red Days</div>
+              <div class="v" id="paRed">—</div>
+            </div>
+            <div class="party-cell">
               <div class="l">Email</div>
               <div class="v" id="paEmail">—</div>
             </div>
-            <div class="party-cell full">
+            <div class="party-cell span2">
               <div class="l">Remarks</div>
               <div class="v" id="paRem">—</div>
             </div>
@@ -1577,7 +1581,7 @@
         document.getElementById('partyName').textContent = r.party.name;
         document.getElementById('partyAddr').innerHTML = r.party.address ? `<span style="font-size:1.1rem;color:var(--text);font-weight:500;line-height:1.6">${esc(r.party.address)}</span>` : '<span style="color:var(--dim)">—</span>';
         const mob = (r.party.mobile || '').trim(); document.getElementById('partyMobile').innerHTML = mob ? `📞 <a href="tel:${esc(mob)}" style="color:#fff;font-weight:700;text-decoration:none">${esc(mob)}</a>` : '📞 —';
-        document.getElementById('paPay').textContent = r.party.payment || '—'; document.getElementById('paDel').textContent = r.party.transport || '—';
+        document.getElementById('paPay').textContent = r.party.payment || '—'; document.getElementById('paDel').textContent = r.party.transport || '—'; document.getElementById('paRed').textContent = r.party.redDays || '—';
         const em = (r.party.email || '').trim(); document.getElementById('paEmail').innerHTML = em ? `<a href="mailto:${esc(em)}" style="color:var(--primary);font-weight:600;text-decoration:none">${esc(em)}</a>` : '—';
         document.getElementById('paRem').textContent = r.party.remarks || '—';
         fillPartyStats(r.partyStats);

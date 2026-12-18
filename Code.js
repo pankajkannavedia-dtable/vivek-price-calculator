@@ -874,6 +874,7 @@ function _readPartiesFresh() {
             payment: String(r['PAYMENT TERMS'] || r['PAYMENT_TERMS'] || '').trim(),
             transport: String(r['TRANSPORTATION TERMS'] || r['TRANSPORTATION_TERMS'] || '').trim(),
             remarks: String(r['REMARKS'] || '').trim(),
+            redDays: String(r['RED_DAYS'] || r['RED DAYS'] || '').trim(),
             email: String(r['EMAIL_ADDRESS'] || r['EMAIL'] || '').trim(),
             address: String(r['ADDRESS'] || '').trim(),
             gstin: String(r['GSTIN'] || '').trim(),
