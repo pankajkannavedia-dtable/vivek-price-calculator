@@ -5337,7 +5337,7 @@ function generateQuotationPDF(payload) {
       <tr>
         <td rowspan="4" style="width:52%;">
           <div style="display:flex;align-items:flex-start;gap:10px;">
-            <img src="https://vivekindustries.biz/wp-content/uploads/2025/02/vivaan-Logo-2.png" style="height:46px;object-fit:contain;margin-top:2px;" alt="Vivaan Logo"/>
+            <img src="https://drive.google.com/thumbnail?id=1CKrCdFpmvU4CuZPzpLIi0SGlOkm9evLL&amp;sz=w1000" style="height:46px;object-fit:contain;margin-top:2px;" alt="Vivaan Logo"/>
             <div>
           <div class="co-name">${esc2(COMPANY.name)}</div>
           <div>${COMPANY.addressLines.map(function (l) { return esc2(l); }).join('<br/>')}</div>
@@ -5575,7 +5575,7 @@ function sendQuotationEmail(payload) {
         const htmlBody =
             '<div style="font-family:Arial,sans-serif;font-size:14px;color:#0F1111;max-width:640px;">' +
             '<div style="background:#131921;padding:18px 24px;border-radius:6px 6px 0 0;">' +
-            '<img src="https://vivekindustries.biz/wp-content/uploads/2025/02/vivaan-Logo-2.png" style="height:52px;object-fit:contain;margin-bottom:6px;" alt="Vivaan Logo"/>' +
+            '<img src="https://drive.google.com/thumbnail?id=1CKrCdFpmvU4CuZPzpLIi0SGlOkm9evLL&amp;sz=w1000" style="height:52px;object-fit:contain;margin-bottom:6px;" alt="Vivaan Logo"/>' +
             '<h2 style="color:#F08804;margin:0;font-size:20px;">VIVEK INDUSTRIES</h2>' +
             '<p style="color:#fff;margin:4px 0 0;font-size:12px;">Peerless Packaging Solutions</p>' +
             '</div>' +
