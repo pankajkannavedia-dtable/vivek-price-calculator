@@ -70,8 +70,12 @@
 
         .topbar { padding: 0 8px; gap: 6px; }
         .brand-logo-img { height: 32px; max-width: 110px; object-fit: contain; }
-        .brand-text, .role-pill, .tb-label { display: none; }
-        .topbar-btn { min-width: 40px; height: 38px; justify-content: center; font-size: 1.2rem; }
+        .brand-text, .role-pill { display: none; }
+        /* buttons keep their names and share the space beside the logo */
+        .topbar-btn { flex: 0 1 auto; min-width: 0; min-height: 38px; justify-content: center; white-space: normal; line-height: 1.15; font-size: .95rem; padding: 4px 8px; }
+
+        /* rate charts: tighter cells so more columns are visible */
+        table.matrix-tab th, table.matrix-tab td { padding-left: 5px !important; padding-right: 5px !important; }
 
         .input-bar { grid-template-columns: 1fr; }
         .input-bar .field:nth-child(n), .input-bar .gen-btn, .input-bar .add-btn { grid-column: span 1; justify-content: center; }

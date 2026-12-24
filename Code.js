@@ -5071,11 +5071,10 @@ function generateQuotationPDF(payload) {
                         return '<tr><td>' + esc2(row.label) + '</td>' + cells + '</tr>';
                     }).join('');
                     const contextHtml = (entry.context && entry.context.length)
-                        ? '<div style="font-size:9px;color:#444;margin-bottom:4px;line-height:1.5;">' + entry.context.map(function (c) { return esc2(c); }).join('<br/>') + '</div>'
+                        ? '<span style="font-size:9px;font-weight:400;color:#444;margin-left:10px;">' + entry.context.map(function (c) { return esc2(c); }).join(' | ') + '</span>'
                         : '';
                     return `<div style="margin-top:8px;page-break-inside:avoid;">
-          <div style="font-size:10px;font-weight:800;color:#131921;margin-bottom:3px;">${esc2(entry.coreLabel)}</div>
-          ${contextHtml}
+          <div style="font-size:10px;font-weight:800;color:#131921;margin-bottom:3px;">${esc2(entry.coreLabel)}${contextHtml}</div>
           <table class="matrix-pdf-table"><thead><tr><th>Qty Bracket</th>${headHtml}</tr></thead><tbody>${rowsHtml}</tbody></table>
         </div>`;
                 });

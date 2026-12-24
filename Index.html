@@ -1387,9 +1387,9 @@
             return `<tr><td class="mx-qty">${esc(row.label)}</td>${cells}</tr>`;
           }).join('');
           const contextHtml = (entry.context && entry.context.length)
-            ? '<div style="font-size:1.1rem;color:var(--dim);font-weight:600;margin-bottom:4px;line-height:1.5;">' + entry.context.map(c => esc(c)).join('<br/>') + '</div>'
+            ? '<span style="font-size:1.1rem;color:var(--dim);font-weight:600;">' + entry.context.map(c => esc(c)).join(' | ') + '</span>'
             : '';
-          return `<div style="margin-bottom:14px;"><div style="font-weight:800;color:var(--primary-darker);margin-bottom:3px;">${esc(entry.coreLabel)}</div>${contextHtml}<div style="overflow-x:auto"><table class="htab matrix-tab" style="margin:0"><thead><tr><th>Qty Bracket</th>${headCells}</tr></thead><tbody>${body}</tbody></table></div></div>`;
+          return `<div style="margin-bottom:14px;"><div style="display:flex;flex-wrap:wrap;align-items:baseline;column-gap:14px;margin-bottom:3px;"><span style="font-weight:800;color:var(--primary-darker);">${esc(entry.coreLabel)}</span>${contextHtml}</div><div style="overflow-x:auto"><table class="htab matrix-tab" style="margin:0"><thead><tr><th>Qty Bracket</th>${headCells}</tr></thead><tbody>${body}</tbody></table></div></div>`;
         }).join('');
         const note = l.matrixNote ? l.matrixNote.split('||').map(t => '<div style="font-size:1.3rem;font-weight:700;font-style:italic;color:var(--dim);margin-top:6px;">' + esc(t) + '</div>').join('') : '';
         return (l.matrixGroup[0].pair ? '<div class="mx-pairs' + (l.matrixGroup[0].matrix.terms.length > 4 ? ' mx-many' : '') + '">' + charts + '</div>' : charts) + note;
@@ -1686,11 +1686,10 @@
             return `<tr><td class="mx-qty">${esc(row.label)}</td>${cells}</tr>`;
           }).join('');
           const contextHtml = (entry.context && entry.context.length)
-            ? '<div style="font-size:1.1rem;color:var(--dim);font-weight:600;margin-bottom:6px;line-height:1.6;">' + entry.context.map(c => esc(c)).join('<br/>') + '</div>'
+            ? '<span style="font-size:1.1rem;color:var(--dim);font-weight:600;">' + entry.context.map(c => esc(c)).join(' | ') + '</span>'
             : '';
           html += `<div style="margin-top:${idx ? 18 : 0}px;">
-    <div style="font-weight:800;font-size:1.1rem;color:var(--primary-darker);margin-bottom:4px;">${esc(entry.coreLabel)}</div>
-    ${contextHtml}
+    <div style="display:flex;flex-wrap:wrap;align-items:baseline;column-gap:14px;margin-bottom:6px;"><span style="font-weight:800;font-size:1.1rem;color:var(--primary-darker);">${esc(entry.coreLabel)}</span>${contextHtml}</div>
     <div class="matrix-wrap"><table class="htab matrix-tab"><thead><tr><th>Qty Bracket</th>${headCells}</tr></thead><tbody>${body}</tbody></table></div>
   </div>`;
         });

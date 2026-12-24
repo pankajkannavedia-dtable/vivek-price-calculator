@@ -1741,25 +1741,32 @@
         padding-right: 4px !important;
     }
 
-    /* Equal payment-term columns, each price on one line */
-    .mx-pairs table.matrix-tab {
-        table-layout: fixed;
-    }
-
-    /* first two a little wider: bracket labels and the word "PROFORMA" */
-    .mx-pairs table.matrix-tab th:first-child,
-    .mx-pairs table.matrix-tab th:nth-child(2) {
-        width: 15.5%;
-    }
-
-    .mx-pairs table.htab.matrix-tab th {
-        padding-left: 1px !important;
-        padding-right: 1px !important;
-        letter-spacing: 0;
-    }
-
     .mx-pairs table.matrix-tab td {
         white-space: nowrap;
+    }
+
+    /* Equal payment-term columns: desktop only. On phones and tablets the columns
+       size to their content and the chart scrolls sideways if it must. */
+    @media(min-width:1025px) {
+        .mx-pairs table.matrix-tab {
+            table-layout: fixed;
+        }
+
+        /* first two a little wider: bracket labels and the word "PROFORMA" */
+        .mx-pairs table.matrix-tab th:first-child,
+        .mx-pairs table.matrix-tab th:nth-child(2) {
+            width: 15.5%;
+        }
+
+        .mx-pairs table.htab.matrix-tab th {
+            padding-left: 1px !important;
+            padding-right: 1px !important;
+            letter-spacing: 0;
+        }
+
+        .mx-pairs table.matrix-tab td {
+            white-space: nowrap;
+        }
     }
 
     /* more than 4 terms don't fit side by side on smaller desktops */
@@ -2185,7 +2192,7 @@
         text-align: right;
     }
 
-    @media(max-width:760px) {
+    @media(max-width:900px) {
         .cart-totals {
             max-width: none;
             margin-left: 0;
@@ -3775,5 +3782,57 @@
         .clock {
             display: none;
         }
+    }
+
+    /* Narrower cart columns on small desktops so Product keeps its room */
+    @media(min-width:901px) and (max-width:1440px) {
+        table.cart-tab .col-sku { width: 90px; }
+        table.cart-tab .col-qty { width: 90px; }
+        table.cart-tab .col-term { width: 130px; }
+        table.cart-tab .col-rate { width: 105px; }
+        table.cart-tab .col-amt { width: 125px; }
+        table.cart-tab .col-act { width: 115px; }
+    }
+
+    /* Rate charts inside the cart stay real tables: the cart's own cell and
+       card rules must not reach into them. */
+    table.cart-tab .c-bd-inner table.matrix-tab { display: table; width: 100%; min-width: 0; table-layout: auto; }
+    table.cart-tab .c-bd-inner table.matrix-tab thead { display: table-header-group; }
+    table.cart-tab .c-bd-inner table.matrix-tab tbody { display: table-row-group; }
+    table.cart-tab .c-bd-inner table.matrix-tab tr { display: table-row; padding: 0; margin: 0; border: 0; }
+
+    table.cart-tab .c-bd-inner table.matrix-tab th,
+    table.cart-tab .c-bd-inner table.matrix-tab td {
+        display: table-cell;
+        width: auto;
+        padding: 7px 5px !important;
+        text-align: center;
+        vertical-align: middle;
+        border: 1px solid var(--line);
+    }
+
+    table.cart-tab .c-bd-inner table.matrix-tab td::before { content: none; }
+
+    /* two charts per row only when each really has room */
+    .c-bd-inner .mx-pairs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 580px), 1fr)); }
+    .c-bd-inner .mx-pairs.mx-many { grid-template-columns: repeat(auto-fit, minmax(min(100%, 780px), 1fr)); }
+
+    /* Phones: the whole chart in one card; bracket labels wrap to save width */
+    @media(max-width:600px) {
+        .mx-pairs table.matrix-tab th,
+        .mx-pairs table.matrix-tab td,
+        table.cart-tab .c-bd-inner table.matrix-tab th,
+        table.cart-tab .c-bd-inner table.matrix-tab td {
+            padding-left: 2px !important;
+            padding-right: 2px !important;
+            letter-spacing: 0;
+        }
+
+        .mx-pairs table.matrix-tab td.mx-qty,
+        table.cart-tab .c-bd-inner .mx-pairs table.matrix-tab td.mx-qty {
+            white-space: normal;
+        }
+
+        table.cart-tab .c-bd-inner { padding: 10px 6px; }
     }
 </style>
