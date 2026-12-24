@@ -848,7 +848,7 @@ function _buildTallyMap() {
 function getParties() {
     if (this && this.__partiesCache) return this.__partiesCache;
     const cache = CacheService.getUserCache();
-    const cached = cache.get('parties_v2');
+    const cached = cache.get('parties_v3');
     if (cached) {
         try {
             const parsed = JSON.parse(cached);
@@ -859,7 +859,7 @@ function getParties() {
     const result = _readPartiesFresh();
     try {
         const json = JSON.stringify(result);
-        if (json.length < 95000) cache.put('parties_v2', json, 600);
+        if (json.length < 95000) cache.put('parties_v3', json, 600);
     } catch (e) { }
     if (this) this.__partiesCache = result;
     return result;
@@ -870,6 +870,9 @@ function _readPartiesFresh() {
     return rows.map(r => {
         const name = String(r['PARTY NAME'] || r['PARTY_NAME'] || '').trim();
         if (!name) return null;
+        // Some rows hold a GSTIN in the email column — keep it out of the email field.
+        const rawEmail = String(r['EMAIL_ADDRESS'] || r['EMAIL'] || '').trim();
+        const gstinInEmail = /^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]{3}$/i.test(rawEmail) ? rawEmail : '';
         return {
             name: name,
             mobile: String(r['CONTACT NUMBER'] || r['CONTACT_NUMBER'] || r['MOBILE'] || '').trim(),
@@ -877,9 +880,9 @@ function _readPartiesFresh() {
             transport: String(r['TRANSPORTATION TERMS'] || r['TRANSPORTATION_TERMS'] || '').trim(),
             remarks: String(r['REMARKS'] || '').trim(),
             redDays: String(r['RED_DAYS'] || r['RED DAYS'] || '').trim(),
-            email: String(r['EMAIL_ADDRESS'] || r['EMAIL'] || '').trim(),
+            email: rawEmail.indexOf('@') > -1 ? rawEmail : '',
             address: String(r['ADDRESS'] || '').trim(),
-            gstin: String(r['GSTIN'] || '').trim(),
+            gstin: String(r['GSTIN'] || '').trim() || gstinInEmail,
             stateName: String(r['STATE_NAME'] || '').trim(),
             stateCode: String(r['STATE_CODE'] || '').trim()
         };
@@ -5300,8 +5303,7 @@ function generateQuotationPDF(payload) {
       table.declare-table{width:100%;border-collapse:collapse;}
       table.declare-table td{border:1px solid #000;border-top:none;padding:12px;font-size:9.5px;line-height:1.5;vertical-align:top;}
       table.declare-table .qr-cell{width:180px;}
-      table.declare-table .qr-label{font-weight:400;text-align:left;}
-      .sig-for{font-weight:700;font-size:10px;text-align:right;display:block;margin-top:38px;}
+      .sig-for{font-weight:700;font-size:10px;text-align:right;display:block;margin-top:14px;}
       .sig-auth{font-size:10px;text-align:right;display:block;margin-top:34px;}
       .footer-note{text-align:center;font-size:8.5px;color:#555;margin-top:6px;}
       .idlbl{display:inline-block;width:80px;}
@@ -5469,7 +5471,11 @@ function generateQuotationPDF(payload) {
           OUR MSME CERTIFICATE NO - ${esc2(COMPANY.msme)}
         </td>
         <td class="qr-cell">
-          <div class="qr-label">Payment QR Code</div>
+          <div style="text-align:center;">
+            <div style="font-weight:800;font-size:11px;">SCAN &amp; PAY</div>
+            ${_upiQrImgTag()}
+            <div style="font-size:9px;margin-top:2px;">UPI ID: vivekindustries1804@sbi</div>
+          </div>
           <span class="sig-for">for ${esc2(COMPANY.name)}</span>
           <span class="sig-auth">Authorised Signatory</span>
         </td>
@@ -5918,7 +5924,7 @@ function DIAG_checkBackend() {
 }
 
 function DIAG_clearCache() {
-    CacheService.getUserCache().removeAll(['products_v2', 'parties_v2']);
+    CacheService.getUserCache().removeAll(['products_v2', 'parties_v3']);
     return 'Cache cleared. Re-deploy or refresh the web app.';
 }
 

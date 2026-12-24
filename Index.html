@@ -435,35 +435,30 @@
         <!-- No email warning -->
         <div class="qt-no-email-warn" id="qtNoEmailWarn" style="display:none;">
           ⚠️ No email address found for this party in the backend sheet. You can still
-          <strong>Preview &amp; Download PDF</strong>. To enable sending, please add the client email in
-          <strong>MASTER_CLIENTS</strong>.
+          <strong>Preview &amp; Download PDF</strong>. To send it, type the email in <strong>Party Email</strong> below
+          (and add it to <strong>MASTER_CLIENTS</strong> for next time).
         </div>
         <!-- Summary -->
         <div class="qt-summary-box" id="qtSummaryBox"></div>
 
-        <!-- Manual party block (shown only when no party is selected) -->
-        <div id="qtManualParty" style="display:none;">
-          <div class="qt-manual-head">
-            👤 No party selected — enter the customer details for this quotation
-          </div>
+        <!-- Customer details — prefilled from the party record when one is selected -->
+        <div id="qtManualParty">
+          <div class="qt-manual-head" id="qtPartyHead"></div>
           <div class="qt-grid">
           <div class="qt-field-group span2">
             <label>Customer / Party Name <span style="color:#B12704">*</span></label>
-            <input type="text" id="qtmName" placeholder="e.g. Sharma Packaging Pvt Ltd" autocomplete="off" />
+            <div class="combo" id="qtmCombo">
+              <input type="text" id="qtmInput" placeholder="Pick a customer or type a new name…" autocomplete="off" />
+              <div class="combo-drop" id="qtmDrop"></div>
+            </div>
           </div>
           <div class="qt-field-group span2">
             <label>Billing Address</label>
             <input type="text" id="qtmAddress" placeholder="Street, area, city — PIN" autocomplete="off" />
           </div>
-          <div class="qt-two-col">
-            <div class="qt-field-group">
-              <label>GSTIN</label>
-              <input type="text" id="qtmGST" placeholder="36XXXXX0000X1ZX" autocomplete="off" />
-            </div>
-            <div class="qt-field-group">
-              <label>Contact Number</label>
-              <input type="text" id="qtmMobile" placeholder="+91 …" autocomplete="off" />
-            </div>
+          <div class="qt-field-group span2">
+            <label>Contact Number</label>
+            <input type="text" id="qtmMobile" placeholder="+91 …" autocomplete="off" />
           </div>
           <div class="qt-field-group span2">
             <label>Delivery / Transport Terms</label>
@@ -673,6 +668,17 @@
         (p, query) => String(p.name || '').toLowerCase().includes(query.toLowerCase()),
         p => { onPartyChanged(p); });
       document.getElementById('partyInput').addEventListener('input', e => { if (!e.target.value) onPartyChanged(null); });
+      // Customer box in the quotation modal: pick from MASTER_CLIENTS or type a new name.
+      bindCombo('qtm', () => STATE.parties,
+        p => p.name, p => p.mobile || '',
+        (p, query) => String(p.name || '').toLowerCase().includes(query.toLowerCase()),
+        p => { _fillQtCustomer(p); },
+        () => _qtFilled ? '' : document.getElementById('qtmInput').value);
+      // A different name means a different customer — drop the previous record's details
+      // so a quotation can't go to the old customer's email.
+      document.getElementById('qtmInput').addEventListener('input', () => {
+        if (_qtFilled) _fillQtCustomer(null);
+      });
       document.getElementById('prodInput').addEventListener('input', e => { if (!e.target.value) STATE.selProduct = null; });
       ['prodInput', 'partyInput', 'qtyInput', 'payInput'].forEach(id => {
         document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter' && !document.querySelector('.combo.open')) runCalc(); });
@@ -685,7 +691,7 @@
       tick(); setInterval(tick, 60000);
     }
 
-    function bindCombo(prefix, getList, mainText, subText, matchFn, onPick) {
+    function bindCombo(prefix, getList, mainText, subText, matchFn, onPick, openQuery) {
       const wrap = document.getElementById(prefix + 'Combo');
       const input = document.getElementById(prefix + 'Input');
       const drop = document.getElementById(prefix + 'Drop');
@@ -709,8 +715,8 @@
       drop.addEventListener('scroll', () => { scrollTop = drop.scrollTop; renderVirtual(); });
       function render(query) { clearTimeout(renderTimer); const delay = query ? 80 : 0; renderTimer = setTimeout(() => renderItems(query), delay); }
       function resetScroll() { scrollTop = 0; drop.scrollTop = 0; }
-      input.addEventListener('click', () => { input.select(); resetScroll(); wrap.classList.add('open'); render(input.value); });
-      input.addEventListener('focus', () => { resetScroll(); wrap.classList.add('open'); render(input.value); });
+      input.addEventListener('click', () => { input.select(); resetScroll(); wrap.classList.add('open'); render(openQuery ? openQuery() : input.value); });
+      input.addEventListener('focus', () => { resetScroll(); wrap.classList.add('open'); render(openQuery ? openQuery() : input.value); });
       input.addEventListener('input', () => { resetScroll(); wrap.classList.add('open'); render(input.value); });
       input.addEventListener('keydown', e => { if (!wrap.classList.contains('open')) return; if (e.key === 'ArrowDown') { e.preventDefault(); activeIdx = Math.min(activeIdx + 1, items.length - 1); renderVirtual(); scrollToActive(); } else if (e.key === 'ArrowUp') { e.preventDefault(); activeIdx = Math.max(activeIdx - 1, 0); renderVirtual(); scrollToActive(); } else if (e.key === 'Enter' && activeIdx >= 0 && items[activeIdx]) { e.preventDefault(); onPick(items[activeIdx]); wrap.classList.remove('open'); } else if (e.key === 'Escape') { wrap.classList.remove('open'); } });
       document.addEventListener('mousedown', e => { if (!wrap.contains(e.target)) wrap.classList.remove('open'); });
@@ -1742,7 +1748,28 @@
     // QUOTATION SYSTEM
     // ─────────────────────────────────────────────
     let _qtNo = null;
-    let _qtHasEmail = false;
+    let _qtFilled = null; // party record currently filling the customer fields
+
+    // Fills the modal from a party record; null clears the fields but keeps the typed name.
+    // Prices and payment terms stay as calculated — only customer details change.
+    function _fillQtCustomer(party) {
+      const p = party || {};
+      _qtFilled = party || null;
+      const set = (id, v) => { document.getElementById(id).value = v || ''; };
+      if (party) set('qtmInput', p.name);
+      set('qtmAddress', p.address);
+      set('qtmMobile', p.mobile);
+      set('qtmTransport', p.transport);
+      set('qtGSTIN', p.gstin);
+      set('qtStateName', p.stateName);
+      set('qtStateCode', p.stateCode);
+      set('qtEmail', (p.email || '').trim());
+      document.getElementById('qtmInput').classList.remove('qt-err');
+      document.getElementById('qtNoEmailWarn').style.display = party && !(p.email || '').trim() ? 'block' : 'none';
+      document.getElementById('qtPartyHead').textContent = party
+        ? '👤 Customer details from the party record — edit if needed'
+        : '👤 Pick a customer from the list, or type the details for a new one';
+    }
 
     function openSendQuotation() {
       if (!STATE.cart.length) { toast('Add at least one product to the quotation first', 'error'); return; }
@@ -1753,11 +1780,6 @@
         return;
       }
 
-      const party = STATE.selParty || {};
-      const manual = !STATE.selParty;
-      const email = (party.email || '').trim();
-      _qtHasEmail = !!email;
-
       const isChartQuote = (STATE.cart[0] && STATE.cart[0].isMatrix);
       google.script.run.withSuccessHandler(qtNo => {
         _qtNo = qtNo;
@@ -1765,24 +1787,13 @@
         document.getElementById("qtModalNo").textContent = qtNo;
         const qtSendLabel = document.getElementById('qtSendBtnLabel');
         if (qtSendLabel) qtSendLabel.textContent = isChartQuote ? 'Send Chart via Email' : 'Send via Email';
-        document.getElementById("qtEmail").value = email;
-        document.getElementById("qtGSTIN").value = party.gstin || '';
-        document.getElementById("qtStateName").value = party.stateName || '';
-        document.getElementById("qtStateCode").value = party.stateCode || '';
+        const party = STATE.selParty || {};
+        const manual = !STATE.selParty;
         document.getElementById("qtValidity").value = "7";
-
-        document.getElementById("qtManualParty").style.display = manual ? "" : "none";
-        if (manual) {
-          ['qtmName', 'qtmAddress', 'qtmGST', 'qtmMobile', 'qtmTransport'].forEach(id => {
-            const el = document.getElementById(id); el.value = ''; el.classList.remove('qt-err');
-          });
-          // Manual entry: the email box is the source of truth, so no MASTER_CLIENTS warning.
-          document.getElementById("qtNoEmailWarn").style.display = "none";
-          document.getElementById("qtSendBtn").disabled = false;
-        } else {
-          document.getElementById("qtNoEmailWarn").style.display = _qtHasEmail ? "none" : "block";
-          document.getElementById("qtSendBtn").disabled = !_qtHasEmail;
-        }
+        document.getElementById('qtmInput').value = '';
+        _fillQtCustomer(STATE.selParty);
+        // A missing email can be typed in; doSendQuotation blocks an empty one.
+        document.getElementById("qtSendBtn").disabled = false;
 
         const t = cartTotals();
         const showTerm = !isPartyMode();
@@ -1824,8 +1835,7 @@
     }
 
     function _validateManualParty() {
-      if (!_manualPartyActive()) return true;
-      const el = document.getElementById("qtmName");
+      const el = document.getElementById("qtmInput");
       el.classList.remove('qt-err');
       if (!el.value.trim()) {
         el.classList.add('qt-err');
@@ -1845,18 +1855,18 @@
 
       return {
         qtNo: _qtNo,
-        partyName: manual ? mv("qtmName") : (party.name || ""),
+        partyName: mv("qtmInput"),
         partyEmail: document.getElementById("qtEmail").value.trim(),
-        partyAddress: manual ? mv("qtmAddress") : (party.address || ""),
+        partyAddress: mv("qtmAddress"),
         partyGST: document.getElementById("qtGSTIN").value.trim(),
         partyStateName: document.getElementById("qtStateName").value.trim(),
         partyStateCode: document.getElementById("qtStateCode").value.trim(),
-        partyMobile: manual ? mv("qtmMobile") : (party.mobile || ""),
+        partyMobile: mv("qtmMobile"),
         isManualParty: manual,
         gstPct: GST_PCT,
         paymentTerm: isPartyMode() ? (party.payment || "") : "",
         termSource: isPartyMode() ? "party" : "product",
-        deliveryTerm: manual ? mv("qtmTransport") : (party.transport || ""),
+        deliveryTerm: mv("qtmTransport"),
         validityDays: parseInt(document.getElementById("qtValidity").value) || 7,
         sentBy: user.name || user.email || "",
         sentByEmail: user.email || "",
