@@ -13,7 +13,7 @@
     .master-editor{
       padding:16px 26px;
       background:var(--card, #fff);
-      height:calc(100vh - var(--top-h, 72px));
+      height:calc(100vh / 0.9 - var(--top-h, 72px)); /* html is zoom:.9, so vh must be compensated */
       box-sizing:border-box;
       display:flex;
       flex-direction:column;
@@ -1380,7 +1380,7 @@
           const body = m.rows.map(row => {
             const cells = row.cells.map(c => {
               if (c.rate == null) return `<td>—</td>`;
-              const main = `₹ ${inr(c.rate, 0)}`;
+              const main = `₹ ${inr(c.rate, m.dp || 0)}`;
               const sub = c.boxRate != null ? `<div class="mx-sub">Box: ₹ ${inr(c.boxRate, 0)}</div>` : '';
               return `<td>${main}${sub}</td>`;
             }).join('');
@@ -1391,7 +1391,8 @@
             : '';
           return `<div style="margin-bottom:14px;"><div style="font-weight:800;color:var(--primary-darker);margin-bottom:3px;">${esc(entry.coreLabel)}</div>${contextHtml}<div style="overflow-x:auto"><table class="htab matrix-tab" style="margin:0"><thead><tr><th>Qty Bracket</th>${headCells}</tr></thead><tbody>${body}</tbody></table></div></div>`;
         }).join('');
-        return l.matrixGroup[0].pair ? '<div class="mx-pairs">' + charts + '</div>' : charts;
+        const note = l.matrixNote ? l.matrixNote.split('||').map(t => '<div style="font-size:1.3rem;font-weight:700;font-style:italic;color:var(--dim);margin-top:6px;">' + esc(t) + '</div>').join('') : '';
+        return (l.matrixGroup[0].pair ? '<div class="mx-pairs' + (l.matrixGroup[0].matrix.terms.length > 4 ? ' mx-many' : '') + '">' + charts + '</div>' : charts) + note;
       }
       if (l.rawChart && l.rawChart.rows && l.rawChart.rows.length) {
         return renderRawChartTable(l.rawChart);
@@ -1661,14 +1662,9 @@
       let oneTimeHtml = ''; if (pr.oneTime && pr.oneTime.value > 0) { oneTimeHtml = `<div class="one-time-card"><div class="ot-icon">🛢️</div><div class="ot-text"><div class="ot-label">${esc(pr.oneTime.label)}</div><div class="ot-sub">Independent of product cost — does NOT affect per-unit rate</div></div><div class="ot-amount">₹ ${inr(pr.oneTime.value)}${gst()}<div class="ot-incl">Incl. GST: ₹ ${inr(Number(pr.oneTime.value) * 1.18, 2)}</div></div></div>`; }
       let warnHtml = ''; if (pr.warnings && pr.warnings.length) { warnHtml = pr.warnings.map(w => `<div class="warn-note">${esc(w)}</div>`).join(''); }
       let flagsHtml = ''; if (pr.flags && pr.flags.length) { flagsHtml = pr.flags.filter(f => f && f.text).map(f => `<div class="flag-msg">${esc(f.text)}</div>`).join(''); }
-      let rawChartHtml = '';
-      if (pr.rawChart && pr.rawChart.rows && pr.rawChart.rows.length) {
-        rawChartHtml = '<div class="matrix-note">📋 <strong>Full Rate Reference — All Microns</strong> (Payment Term adds, Discount subtracts, shown in ₹ off the margin-applied Rate)</div>'
-          + '<div class="matrix-wrap">' + renderRawChartTable(pr.rawChart) + '</div>'
-          + '<div class="matrix-foot" style="font-weight:800;font-size:1.3rem;color:var(--text);">All Prices are exclusive of 18% GST</div>'
-          + (pr.matrixNote ? pr.matrixNote.split('||').map(t => '<div class="matrix-foot" style="font-weight:800;font-size:1.3rem;font-style:italic;color:var(--text);">' + esc(t) + '</div>').join('') : '');
-      }
-      return priceHtml + metaHtml + tallyHtml + oneTimeHtml + warnHtml + flagsHtml + rawChartHtml;
+      // BOPP: the per-micron charts under the calculated price
+      const chartsHtml = (pr.matrixGroup && pr.matrixGroup.length) ? renderRateMatrix({ pricing: pr, product: p }) : '';
+      return priceHtml + metaHtml + tallyHtml + oneTimeHtml + warnHtml + flagsHtml + chartsHtml;
     }
 
     function renderRateMatrix(r) {
@@ -1676,14 +1672,14 @@
         const catLabel = r.pricing.matrixTitle ? esc(r.pricing.matrixTitle) : ((r.product && r.product.categoryMain) ? esc(r.product.categoryMain.toUpperCase()) : 'RATE CHART');
         let html = '<div class="matrix-note">📋 <strong>Full Rate Chart — ' + catLabel + '</strong></div>';
         const paired = r.pricing.matrixGroup[0].pair;
-        if (paired) html += '<div class="mx-pairs">';
+        if (paired) html += '<div class="mx-pairs' + (r.pricing.matrixGroup[0].matrix.terms.length > 4 ? ' mx-many' : '') + '">';
         r.pricing.matrixGroup.forEach(function (entry, idx) {
           const m = entry.matrix;
           const headCells = m.terms.map(t => `<th>${esc(t)}</th>`).join('');
           const body = m.rows.map(row => {
             const cells = row.cells.map(c => {
               if (c.rate == null) return `<td>—</td>`;
-              const main = `₹ ${inr(c.rate, 0)}`;
+              const main = `₹ ${inr(c.rate, m.dp || 0)}`;
               const sub = c.boxRate != null ? `<div class="mx-sub">Box: ₹ ${inr(c.boxRate, 0)}</div>` : '';
               return `<td>${main}${sub}</td>`;
             }).join('');
@@ -1700,6 +1696,7 @@
         });
         if (paired) html += '</div>';
         html += '<div class="matrix-foot" style="font-weight:800;font-size:1.3rem;color:var(--text);">All Prices are exclusive of 18% GST</div>';
+        if (r.pricing.matrixNote) html += r.pricing.matrixNote.split('||').map(t => '<div class="matrix-foot" style="font-weight:800;font-size:1.3rem;font-style:italic;color:var(--text);">' + esc(t) + '</div>').join('');
         return html;
       }
       if (r.pricing.rawChart && r.pricing.rawChart.rows && r.pricing.rawChart.rows.length) {

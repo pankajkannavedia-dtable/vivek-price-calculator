@@ -1218,8 +1218,8 @@ function calculatePrice(payload) {
                         const widthInchesQ0 = _boppWidthCol(boppWidthSel);
                         const customerRatePctQ0 = Number((extras && extras.customerRatePct) || 0);
                         if (widthInchesQ0 !== -1) {
-                            rawChart = _buildBoppRawChart(boppVariant, boppLengthInp, widthInchesQ0, customerRatePctQ0);
-                            if (rawChart) {
+                            matrixGroup = _buildBoppMicronCharts(boppVariant, boppLengthInp, widthInchesQ0, customerRatePctQ0);
+                            if (matrixGroup) {
                                 matrixTitle = 'BOPP CELLO TAPE — ' + boppVariant;
                                 const boppTermsQ0 = _boppTermsReadAll(boppVariant);
                                 if (!boppTermsQ0.error && boppTermsQ0.cylinderManual) {
@@ -3448,7 +3448,8 @@ const _PRICING_HANDLERS = {
             boxRate: boxRateFinal, pieceRate: pieceRateFinal,
             uom: 'CB', qty: cbCount, total: total,
             breakdown: breakdown, warnings: [], flags: ['bopp_dual_rate'],
-            rawChart: _buildBoppRawChart(variant, length, widthInches, customerRatePct),
+            matrixGroup: _buildBoppMicronCharts(variant, length, widthInches, customerRatePct),
+            matrixTitle: 'BOPP CELLO TAPE — ' + variant,
             matrixNote: cylNoteQtyGt0
         };
         if (cylCostInp && terms.cylinderManual) {
@@ -4652,13 +4653,6 @@ function _boppReadCreditTerms(variantNormalized) {
     return list.length ? list : ['PAYMENT ON PROFORMA'];
 }
 
-// Builds ONE air-bubble-style chart for BOPP: microns across the header, with
-// Master (Rolls/Box, Tubes), Price (Incoming Box Rate, Box Rate after Margin),
-// Payment Term, and Discount (by CB bracket) rows stacked vertically. Payment
-// Term and Discount cells show a signed ₹ amount computed independently off the
-// margin-applied Box Rate for that micron (not compounded into one final rate) —
-// same convention as _airBubbleComputedChart, which the UI already formats with
-// +/− automatically based on the row's Category text. Needs only Length + Width.
 // Formats a fraction as a percent label, trimming needless decimals: 0.02 -> "2%", 0.0625 -> "6.25%"
 function _fmtPctLabel(frac) {
     const v = Number(frac) * 100;
@@ -4667,7 +4661,11 @@ function _fmtPctLabel(frac) {
     return s + '%';
 }
 
-function _buildBoppRawChart(variantNormalized, length, widthInches, customerRatePct) {
+// BOPP rate charts: one per micron (CB bracket x payment term), two per row,
+// every cell the ready-to-quote Box Rate. Same formula as the qty>0 handler:
+// Incoming x (1 + Margin) x (1 + Payment Term %) x (1 - Discount %).
+// Needs only Length + Width.
+function _buildBoppMicronCharts(variantNormalized, length, widthInches, customerRatePct) {
     const resolved = _boppResolveAllMicrons(variantNormalized, length, widthInches, customerRatePct);
     if (resolved.error) return null;
     const terms = _boppTermsReadAll(variantNormalized);
@@ -4675,29 +4673,23 @@ function _buildBoppRawChart(variantNormalized, length, widthInches, customerRate
     const termList = Object.keys(terms.creditTerms).length ? Object.keys(terms.creditTerms) : ['PAYMENT ON PROFORMA'];
     const brackets = terms.discountBrackets.length ? terms.discountBrackets : [{ label: 'Any CB', lo: 1, hi: Infinity, pct: 0 }];
 
-    const validRows = resolved.rows.filter(function (m) { return !m.error && m.incomingBoxRate; });
-    if (!validRows.length) return null;
-
-    const header = ['Category', 'HEAD'].concat(validRows.map(function (m) { return m.micron + ' Microns'; }));
-
-    const rollsRow = ['Master', 'ROLLS / BOX'].concat(validRows.map(function (m) { return m.rollsPerBox; }));
-    const tubesRow = ['Master', 'TUBES'].concat(validRows.map(function (m) { return m.tubes; }));
-
-    // Incoming + Margin combined into one RATE row (no separate Incoming line)
-    const sellingPriceByMicron = validRows.map(function (m) { return m.incomingBoxRate * (1 + terms.margin); });
-    const rateRow = ['Price', 'RATE'].concat(sellingPriceByMicron.map(function (v) { return Math.round(v); }));
-    const paymentRows = termList.map(function (t) {
-        const pct = (terms.creditTerms[t] !== undefined) ? terms.creditTerms[t] : 0;
-        return ['Payment Term', t].concat(sellingPriceByMicron.map(function (sp) { return _round2(sp * pct); }));
+    const out = resolved.rows.filter(function (m) { return !m.error && m.incomingBoxRate; }).map(function (m) {
+        const afterMargin = m.incomingBoxRate * (1 + terms.margin);
+        const rows = brackets.map(function (b) {
+            const cells = termList.map(function (t) {
+                const creditPct = (terms.creditTerms[t] !== undefined) ? terms.creditTerms[t] : 0;
+                return { rate: _round2(afterMargin * (1 + creditPct) * (1 - b.pct)) };
+            });
+            return { label: b.label, min: b.lo, max: (b.hi === Infinity ? null : b.hi), cells: cells };
+        });
+        return {
+            coreLabel: m.micron + ' Microns',
+            context: ['Box Rate per Carton Box  |  Rolls per Box: ' + m.rollsPerBox + '  |  Tubes: ' + m.tubes],
+            pair: true,
+            matrix: { terms: termList, rows: rows, uom: 'BOX', dual: false, dp: 2 }
+        };
     });
-
-    const discountCatLabel = terms.discountCatLabel || 'Discount';
-    const discountRows = brackets.map(function (b) {
-        return [discountCatLabel, b.label].concat(sellingPriceByMicron.map(function (sp) { return _round2(sp * b.pct); }));
-    });
-
-    const rows = [rollsRow, tubesRow, rateRow].concat(paymentRows, discountRows);
-    return { header: header, rows: rows };
+    return out.length ? out : null;
 }
 
 // ─────────────────────────────────────────────
@@ -5072,7 +5064,7 @@ function generateQuotationPDF(payload) {
                     const rowsHtml = m.rows.map(function (row) {
                         const cells = row.cells.map(function (c) {
                             if (c.rate == null) return '<td>—</td>';
-                            let main = '&#8377;' + Math.round(c.rate);
+                            let main = '&#8377;' + (m.dp ? _fmtMoney2(c.rate) : Math.round(c.rate));
                             if (c.boxRate != null) main += '<div style="font-size:7px;color:#565959;">Box: &#8377;' + Math.round(c.boxRate) + '</div>';
                             return '<td>' + main + '</td>';
                         }).join('');
@@ -5088,7 +5080,8 @@ function generateQuotationPDF(payload) {
         </div>`;
                 });
                 let subTables = '';
-                if (L.matrixGroup[0].pair) {
+                // Only up to 4 payment terms fit in half a page; wider charts (BOPP) go one per row.
+                if (L.matrixGroup[0].pair && L.matrixGroup[0].matrix.terms.length <= 4) {
                     // A table, not flex/grid: it is what the PDF converter lays out reliably.
                     for (let i = 0; i < tables.length; i += 2) {
                         subTables += '<table class="pair-row"><tr><td>' + tables[i] + '</td><td>' + (tables[i + 1] || '') + '</td></tr></table>';
@@ -5100,6 +5093,7 @@ function generateQuotationPDF(payload) {
         <div class="bd-head">${L.n}. ${chartTitle} — Full Rate Chart</div>
         ${subTables}
         <div class="rc-gst-note">All Prices are exclusive of 18% GST</div>
+        ${L.matrixNote ? L.matrixNote.split('||').map(function (t) { return '<div class="rc-color-note">' + esc2(t) + '</div>'; }).join('') : ''}
       </div>`;
             }
             if (L.rawChart && L.rawChart.rows && L.rawChart.rows.length) {
@@ -5253,7 +5247,8 @@ function generateQuotationPDF(payload) {
       table.matrix-pdf-table td:first-child,table.matrix-pdf-table td:nth-child(2){font-weight:700;}
       table.pair-row{width:100%;table-layout:fixed;border-collapse:collapse;page-break-inside:avoid;}
       table.pair-row>tbody>tr>td{width:50%;vertical-align:top;padding:0 4px;}
-      table.pair-row table.matrix-pdf-table th,table.pair-row table.matrix-pdf-table td{padding:5px 3px;}
+      table.pair-row table.matrix-pdf-table th,table.pair-row table.matrix-pdf-table td{padding:5px 2px;}
+      table.pair-row table.matrix-pdf-table td{white-space:nowrap;}
       .rc-gst-note{font-weight:800;font-size:11.5px;color:#131921;margin-top:6px;}
       .rc-color-note{font-weight:800;font-size:11.5px;color:#131921;margin-top:4px;font-style:italic;}
       .bd-head{font-size:10px;font-weight:700;color:#131921;background:#F2F2F2;padding:4px 8px;border-left:3px solid #F08804;margin-top:10px;}

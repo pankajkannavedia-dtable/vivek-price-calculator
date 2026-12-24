@@ -29,7 +29,7 @@
     }
 
     html {
-        zoom: 1; /* full size: at 0.75 the 1.1rem text showed at about 13px */
+        zoom: 0.9; /* 1.1rem text shows at about 16px */
     }
 
     * {
@@ -1741,6 +1741,34 @@
         padding-right: 4px !important;
     }
 
+    /* Equal payment-term columns, each price on one line */
+    .mx-pairs table.matrix-tab {
+        table-layout: fixed;
+    }
+
+    /* first two a little wider: bracket labels and the word "PROFORMA" */
+    .mx-pairs table.matrix-tab th:first-child,
+    .mx-pairs table.matrix-tab th:nth-child(2) {
+        width: 15.5%;
+    }
+
+    .mx-pairs table.htab.matrix-tab th {
+        padding-left: 1px !important;
+        padding-right: 1px !important;
+        letter-spacing: 0;
+    }
+
+    .mx-pairs table.matrix-tab td {
+        white-space: nowrap;
+    }
+
+    /* more than 4 terms don't fit side by side on smaller desktops */
+    @media(max-width:1340px) {
+        .mx-pairs.mx-many {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
     @media(max-width:1024px) {
         .mx-pairs {
             grid-template-columns: minmax(0, 1fr);
@@ -2150,6 +2178,11 @@
     .qt-items-tab td.num {
         text-align: right;
         white-space: nowrap;
+    }
+
+    /* number headings sit over their numbers (.qt-items-tab th is left by default) */
+    .qt-items-tab th.num {
+        text-align: right;
     }
 
     @media(max-width:760px) {
