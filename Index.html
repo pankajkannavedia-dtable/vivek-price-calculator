@@ -148,6 +148,7 @@
     .master-btn.danger{background:#fff;color:#dc2626;border-color:#dc2626;}
     .master-btn.danger:hover{background:#fee2e2;}
   </style>
+  <?!= include('Responsive.css'); ?>
 </head>
 
 <body>
@@ -188,9 +189,9 @@
     <div class="topbar-spacer"></div>
     <div class="clock">📅 <span id="clock">—</span></div>
     <div class="role-pill" id="rolePill">…</div>
-    <button class="topbar-btn" onclick="loadInitial(true)">↻ Refresh</button>
-    <button class="topbar-btn" id="masterEditorBtn" onclick="openMasterEditor()" style="display:none">🛠 Manage Master</button>
-    <button class="topbar-btn" id="logoutBtn" onclick="doLogout()">🚪 Logout</button>
+    <button class="topbar-btn" onclick="loadInitial(true)" title="Refresh">↻<span class="tb-label"> Refresh</span></button>
+    <button class="topbar-btn" id="masterEditorBtn" onclick="openMasterEditor()" style="display:none" title="Manage Master">🛠<span class="tb-label"> Manage Master</span></button>
+    <button class="topbar-btn" id="logoutBtn" onclick="doLogout()" title="Logout">🚪<span class="tb-label"> Logout</span></button>
   </header>
 
   <div class="master-editor" id="masterEditorSection" style="display:none">

@@ -1,0 +1,110 @@
+<style>
+    /* Tablet and mobile layouts. Loaded last so it overrides Style.css and the
+       inline Master-editor styles. Everything here is max-width scoped — the
+       desktop view (above 1024px) is not affected. */
+
+    /* ═══ TABLET + MOBILE ═══ */
+    @media screen and (max-width:1024px) {
+        /* the 75% desktop zoom makes touch screens unreadably small */
+        html { zoom: 1; }
+
+        .master-editor { height: calc(100vh - var(--top-h, 72px)); height: calc(100dvh - var(--top-h, 72px)); }
+        .master-toolbar { flex-wrap: wrap; }
+        .master-actions { flex-wrap: wrap; margin-left: 0; }
+
+        .topbar { padding: 0 14px; gap: 8px; }
+        .brand { min-width: 0; gap: 10px; }
+        .brand-logo-img { height: 40px; padding: 3px 6px; }
+        .brand-divider, .brand-text .b1, .clock { display: none; }
+        .brand-text .b2 { margin-top: 0; font-size: 1.1rem; }
+        .topbar-btn, .role-pill { white-space: nowrap; flex-shrink: 0; padding: 7px 10px; font-size: .95rem; }
+
+        .input-bar { grid-template-columns: 1fr 1fr; position: relative; top: auto; }
+
+        .grid > * { min-width: 0; }
+        .hero-grid { display: flex; flex-direction: column; }
+        .specs-col { flex-direction: row; flex-wrap: wrap; }
+        .spec-mini, .spec-big { flex: 1 1 40%; }
+        .col-2, .col-3, .col-6, .col-7 { grid-column: span 12; }
+
+        /* wide tables scroll inside their own box instead of stretching the page */
+        #rateBody, #salesBody, #purchaseBody, #buildupBody, .qt-summary-box { overflow-x: auto; max-width: 100%; }
+
+        /* "Admin only" badge sits above the card title instead of on top of it */
+        .admin-only::before { position: static; display: inline-block; align-self: flex-start; margin-bottom: 8px; font-size: .85rem; background: #C45500; }
+
+        /* Air Bubble / BOPP charts: freeze the HEAD column (the row's label), header
+           and cells together, and let Category scroll away */
+        table.matrix-tab.rc-table th:first-child { left: auto; z-index: 2; }
+        table.matrix-tab.rc-table th:nth-child(2),
+        table.matrix-tab.rc-table td:nth-child(2) { position: sticky; left: 0; white-space: nowrap; }
+        table.matrix-tab.rc-table tbody td { white-space: nowrap; }
+        table.matrix-tab.rc-table th:nth-child(2) { z-index: 3; }
+        table.matrix-tab.rc-table td:nth-child(2) { z-index: 1; }
+        table.rc-table tbody tr:not([class*="rc-row"]) td { background: #fff; }
+
+        .toggle-group { flex-wrap: wrap; }
+    }
+
+    /* ═══ TABLET ═══ */
+    @media screen and (min-width:769px) and (max-width:1024px) {
+        .qt-modal, .qt-modal.cart-modal { width: 96%; }
+        .qt-grid, .qt-grid.qt-grid-main { grid-template-columns: 1fr 1fr; }
+        .qt-grid .span2, .qt-grid.qt-grid-main .span2 { grid-column: span 1; }
+        .cart-wrap { overflow-x: auto; }
+
+        .qt-modal-header .qt-no-badge, .cart-term-banner, .qt-summary-box,
+        .qt-summary-box .qt-sb-row:last-child, .qt-no-email-warn,
+        .qt-field-group label, .qt-field-group input, .qt-field-group select,
+        .qt-btn, .send-qt-btn, table.cart-tab th, table.cart-tab td,
+        table.cart-tab td.c-name, table.cart-tab td.c-sku, table.cart-tab td.c-rate,
+        table.cart-tab td.c-total, table.cart-tab td.c-qty, table.cart-tab td.c-term,
+        .cart-totals .ct-row, .cart-totals .ct-grand { font-size: 1.05rem; }
+    }
+
+    /* ═══ MOBILE ═══ */
+    @media screen and (max-width:600px) {
+        /* 1.1rem works out to 16px, which also stops iOS zooming into inputs */
+        html { font-size: 14.5px; }
+        :root { --top-h: 56px; }
+
+        .topbar { padding: 0 8px; gap: 6px; }
+        .brand-logo-img { height: 32px; max-width: 110px; object-fit: contain; }
+        .brand-text, .role-pill, .tb-label { display: none; }
+        .topbar-btn { min-width: 40px; height: 38px; justify-content: center; font-size: 1.2rem; }
+
+        .input-bar { grid-template-columns: 1fr; }
+        .input-bar .field:nth-child(n), .input-bar .gen-btn, .input-bar .add-btn { grid-column: span 1; justify-content: center; }
+
+        .spec-mini, .spec-big { flex-basis: 100%; }
+        .party-grid { grid-template-columns: 1fr; }
+        .party-cell.span2, .party-cell.full { grid-column: span 1; }
+        .party-cell .v { overflow-wrap: anywhere; }
+
+        /* room to scroll the last card clear of the floating cart button */
+        .main { padding-bottom: 90px; }
+
+        /* modals use the whole screen */
+        .qt-modal-overlay { padding: 0; }
+        .qt-modal, .qt-modal.cart-modal { width: 100%; max-width: none; height: 100%; max-height: 100%; }
+        .qt-modal-header { padding: 12px 14px; }
+        .qt-modal-body { padding: 12px; }
+        .qt-modal-footer { padding: 10px 12px; flex-wrap: wrap; gap: 8px; }
+        .qt-modal-footer button { flex: 1 1 130px; justify-content: center; }
+        .qt-two-col { grid-template-columns: 1fr; }
+        .qt-items-tab, .qt-items-tab th { font-size: .95rem; }
+
+        .toast-stack { left: 10px; right: 10px; }
+
+        #loginScreen { padding: 16px; }
+
+        /* Master editor: two frozen columns (470px) would cover the whole phone */
+        .master-editor { padding: 10px; }
+        .master-sheet-field { width: 100%; }
+        .master-sheet-field select { flex: 1; min-width: 0; }
+        table.master-tab th:first-child, table.master-tab td:first-child { width: 120px; min-width: 120px; max-width: 120px; }
+        table.master-tab th:nth-child(2), table.master-tab td:nth-child(2) { position: static; width: 170px; min-width: 170px; max-width: 170px; }
+        table.master-tab thead th:nth-child(2) { position: sticky; top: 0; }
+        table.master-tab td:nth-child(2) input, table.master-tab td:nth-child(2) select { min-width: 150px; }
+    }
+</style>
