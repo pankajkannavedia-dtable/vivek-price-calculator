@@ -29,7 +29,7 @@
     }
 
     html {
-        zoom: 0.75;
+        zoom: 1; /* full size: at 0.75 the 1.1rem text showed at about 13px */
     }
 
     * {
@@ -1034,6 +1034,23 @@
         font-size: 1.1rem;
     }
 
+    /* Desktop: photos share the full card width at one common height, uncropped.
+       --r is each photo's width/height, set when it loads. */
+    @media(min-width:1025px) {
+        .prod-photos-big .prod-photo:not(.empty) {
+            flex: var(--r, 1) 1 0;
+            max-width: calc(var(--r, 1) * 460px);
+            height: auto;
+            min-height: 260px;
+            align-self: flex-start;
+        }
+
+        .prod-photos-big .prod-photo:not(.empty) img {
+            width: 100%;
+            height: auto;
+        }
+    }
+
     .prod-name-big {
         font-family: var(--fh);
         font-size: 26px;
@@ -1694,6 +1711,40 @@
     table.rc-table tr.rc-row-highlight td {
         background: #D7EAD9 !important;
         font-weight: 900 !important;
+    }
+
+    /* Two charts per row (Air Bubble) */
+    .mx-pairs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 14px;
+        align-items: start;
+    }
+
+    .mx-pairs > div {
+        min-width: 0;
+        margin: 0 !important;
+    }
+
+    .mx-pairs table.matrix-tab {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .mx-pairs table.matrix-tab th {
+        white-space: normal;
+    }
+
+    .mx-pairs table.matrix-tab th,
+    .mx-pairs table.matrix-tab td {
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+    }
+
+    @media(max-width:1024px) {
+        .mx-pairs {
+            grid-template-columns: minmax(0, 1fr);
+        }
     }
 
     .matrix-foot {
@@ -3664,6 +3715,32 @@
         .cart-totals .ct-row,
         .cart-totals .ct-grand {
             font-size: 1.3rem;
+        }
+    }
+
+    /* Desktop at full size (no page zoom): keep the header on one line, put the
+       admin badge above its card title, and leave room for the quotation button. */
+    @media(min-width:1025px) {
+        .clock, .role-pill, .topbar-btn, .brand-text .b1, .brand-text .b2 {
+            white-space: nowrap;
+        }
+
+        .admin-only::before {
+            position: static;
+            align-self: flex-start;
+            display: inline-block;
+            margin-bottom: 8px;
+            background: #C45500; /* the gradient's --amber vars are undefined, hiding the white text */
+        }
+
+        .main {
+            padding-bottom: 90px;
+        }
+    }
+
+    @media(min-width:1025px) and (max-width:1440px) {
+        .clock {
+            display: none;
         }
     }
 </style>

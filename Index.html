@@ -13,7 +13,7 @@
     .master-editor{
       padding:16px 26px;
       background:var(--card, #fff);
-      height:calc(100vh / 0.75 - var(--top-h, 72px)); /* html is zoom:.75, so vh must be compensated */
+      height:calc(100vh - var(--top-h, 72px));
       box-sizing:border-box;
       display:flex;
       flex-direction:column;
@@ -1374,7 +1374,7 @@
     }
     function renderCartMatrixTable(l) {
       if (l.matrixGroup && l.matrixGroup.length) {
-        return l.matrixGroup.map(function (entry) {
+        const charts = l.matrixGroup.map(function (entry) {
           const m = entry.matrix;
           const headCells = m.terms.map(t => `<th>${esc(t)}</th>`).join('');
           const body = m.rows.map(row => {
@@ -1391,6 +1391,7 @@
             : '';
           return `<div style="margin-bottom:14px;"><div style="font-weight:800;color:var(--primary-darker);margin-bottom:3px;">${esc(entry.coreLabel)}</div>${contextHtml}<div style="overflow-x:auto"><table class="htab matrix-tab" style="margin:0"><thead><tr><th>Qty Bracket</th>${headCells}</tr></thead><tbody>${body}</tbody></table></div></div>`;
         }).join('');
+        return l.matrixGroup[0].pair ? '<div class="mx-pairs">' + charts + '</div>' : charts;
       }
       if (l.rawChart && l.rawChart.rows && l.rawChart.rows.length) {
         return renderRawChartTable(l.rawChart);
@@ -1523,7 +1524,7 @@
           const validPhotos = photos.filter(Boolean);
           const allPhotosJS = validPhotos.map(u => `'${u.replace(/'/g, "\\'")}'`).join(',');
           document.getElementById('prodPhotos').innerHTML = photos.map((url, i) => url
-            ? `<div class="prod-photo" onclick="openLightbox([${allPhotosJS}],${validPhotos.indexOf(url)})"><img src="${esc(url)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.parentNode.classList.add('empty');this.parentNode.onclick=null;this.remove();this.parentNode.textContent='no image'" /></div>`
+            ? `<div class="prod-photo" onclick="openLightbox([${allPhotosJS}],${validPhotos.indexOf(url)})"><img src="${esc(url)}" alt="" referrerpolicy="no-referrer" loading="lazy" onload="this.parentNode.style.setProperty(\'--r\', this.naturalWidth / this.naturalHeight)" onerror="this.parentNode.classList.add('empty');this.parentNode.onclick=null;this.remove();this.parentNode.textContent='no image'" /></div>`
             : `<div class="prod-photo empty">no image</div>`).join('');
         })
         .withFailureHandler(() => {
@@ -1674,6 +1675,8 @@
       if (r.pricing.matrixGroup && r.pricing.matrixGroup.length) {
         const catLabel = r.pricing.matrixTitle ? esc(r.pricing.matrixTitle) : ((r.product && r.product.categoryMain) ? esc(r.product.categoryMain.toUpperCase()) : 'RATE CHART');
         let html = '<div class="matrix-note">📋 <strong>Full Rate Chart — ' + catLabel + '</strong></div>';
+        const paired = r.pricing.matrixGroup[0].pair;
+        if (paired) html += '<div class="mx-pairs">';
         r.pricing.matrixGroup.forEach(function (entry, idx) {
           const m = entry.matrix;
           const headCells = m.terms.map(t => `<th>${esc(t)}</th>`).join('');
@@ -1695,6 +1698,7 @@
     <div class="matrix-wrap"><table class="htab matrix-tab"><thead><tr><th>Qty Bracket</th>${headCells}</tr></thead><tbody>${body}</tbody></table></div>
   </div>`;
         });
+        if (paired) html += '</div>';
         html += '<div class="matrix-foot" style="font-weight:800;font-size:1.3rem;color:var(--text);">All Prices are exclusive of 18% GST</div>';
         return html;
       }

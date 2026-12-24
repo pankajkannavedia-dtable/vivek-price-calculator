@@ -1163,7 +1163,7 @@ function calculatePrice(payload) {
                 matrix = _buildEpeLaminatedChart(product, map.sheet);
                 if (matrix) matrixTitle = 'EPE LAMINATED ' + matrix.colName;
             } else if (map.handler === 'airBubble') {
-                rawChart = _airBubbleComputedChart(map.sheet);
+                matrixGroup = _buildAirBubbleCodeCharts(product, map.sheet);
             } else if (map.handler === 'biocompostableCarryBag' &&
                 variantUpper === 'PRINTED' && product.isNewProduct) {
                 matrix = _buildBiocompPrintedChart(product, map.sheet);
@@ -4268,123 +4268,54 @@ function _findAirBubbleRow(sheetName, code) {
     return result;
 }
 
-// Locates the second stacked table in the AIR_BUBBLE Master sheet (separated from
-// the first table by a blank row). This block uses the NEW flat-₹ format — INCOMING
-// is already margin-inclusive, Payment Term / Discount rows are flat ₹, not %.
-// Used ONLY to build the qty=0 rate chart; the qty>0 handler above is unaffected.
-function _airBubbleChartBlock(sheetName) {
-    const data = _readMasterRaw(sheetName);
-    if (!data) return null;
-    let sepIdx = -1;
-    for (let i = 0; i < data.length; i++) {
-        if (data[i].every(c => c === '' || c === null || c === undefined)) { sepIdx = i; break; }
-    }
-    if (sepIdx === -1 || sepIdx + 1 >= data.length) return null;
-    return data.slice(sepIdx + 1);
-}
-
-function _airBubbleChartColIndex(block2, code) {
-    const header = block2[0];
-    if (!header) return -1;
-    const want = _normTight(code);
-    for (let c = 2; c < header.length; c++) {
-        if (_normTight(String(header[c] || '')) === want) return c;
-    }
-    return -1;
-}
-
-function _airBubbleChartFindRow(block2, label) {
-    const want = _norm(label);
-    for (let i = 1; i < block2.length; i++) {
-        if (_norm(String(block2[i][1] || '')) === want) return i;
-    }
-    return -1;
-}
-
-// Builds the qty=0 rate chart for AIR BUBBLE directly from the new flat-₹ block:
-// Final Rate = INCOMING + Payment Term (₹) − Discount (₹). No margin %, no credit %,
-// no qty discount % — pure addition/subtraction, matching the sheet exactly.
-// Returns null if the second block / code column isn't found, so the caller can
-// fall back to the old generic matrix builder.
-// Computes the AIR_BUBBLE chart LIVE from the real Master sheet data —
-// Price/INCOMING + Price/MARGIN% to get the final selling price per code, then
-// Payment Term% and Discount% applied against that final price to get ₹ amounts.
-// Output shape matches the sheet layout (Category/HEAD + code columns), with
-// margin never exposed — only the already-marked-up INCOMING row, plus
-// Payment Term / Discount rows in ₹, feed the UI and PDF.
-// Computes the AIR_BUBBLE full-catalog chart as CODE rows × QTY BRACKET columns
-// (client-facing rate card layout), using live Master data: INCOMING + MARGIN%
-// gives the real selling price per code; each bracket's Discount% is subtracted
-// from that to get the final proforma rate for that code at that quantity tier.
-// No margin, no payment-term split exposed — just Code / GSM / KG + final rates.
-function _airBubbleComputedChart(sheetName) {
+// Qty=0 rate chart for AIR BUBBLE: one chart per code (1040, 1050, ...), qty
+// bracket x payment term, every cell the ready-to-quote rate. Uses the same row
+// lookup and formula as the qty>0 airBubble handler, so the two always agree:
+// Selling Price + Payment Term % - Qty Discount %, rounded. Margin stays hidden.
+function _buildAirBubbleCodeCharts(product, sheetName) {
     const data = _readMasterRaw(sheetName);
     if (!data || !data.length) return null;
-    const header = data[0];
-    if (!header || header.length < 3) return null;
-    const numCols = header.length;
-
-    // Category matching is substring-based (e.g. "(Less) Discount" still matches
-    // "discount"), and the ACTUAL sheet text is preserved for display, instead of
-    // being replaced with a hardcoded label.
-    function findRow(catSubstr, head) {
-        const wantHead = _norm(head);
-        for (let i = 1; i < data.length; i++) {
-            const cellCat = _norm(String(data[i][0] || ''));
-            if (cellCat.indexOf(catSubstr) !== -1 && _norm(String(data[i][1] || '')) === wantHead) return i;
-        }
-        return -1;
+    const terms = [
+        { label: 'PAYMENT ON PROFORMA', key: null },
+        { label: '7 - 15 DAYS', key: 'credit_7_15' },
+        { label: '16 - 30 DAYS', key: 'credit_16_30' },
+        { label: '31 - 90 DAYS', key: 'credit_31_90' }
+    ];
+    const brackets = [
+        { label: '1 - 19 ROLLS', min: 1, max: 19, key: 'qty_1_19' },
+        { label: '20 - 29 ROLLS', min: 20, max: 29, key: 'qty_20_29' },
+        { label: '30 - 49 ROLLS', min: 30, max: 49, key: 'qty_30_49' },
+        { label: '50 - 99 ROLLS', min: 50, max: 99, key: 'qty_50_99' },
+        { label: '100+ ROLLS', min: 100, max: null, key: 'qty_100p' }
+    ];
+    const gsmRow = _masterFindRow(data, 'GSM');
+    const kgRow = _masterFindRow(data, 'KG');
+    const out = [];
+    for (let c = 2; c < data[0].length; c++) {
+        const code = String(data[0][c] || '').trim();
+        if (!code) continue;
+        const row = _airBubbleMasterRow(sheetName, code) || _findAirBubbleRow(sheetName, code);
+        if (!row || !row.incoming) continue;
+        const sellingPrice = Number(row.incoming) * (1 + _parsePctValue(row.marginPct));
+        const rows = brackets.map(function (b) {
+            const cells = terms.map(function (t) {
+                const creditPct = t.key ? _parsePctValue(row[t.key]) : 0;
+                const qtyPct = _parsePctValue(row[b.key]);
+                return { rate: Math.round(sellingPrice + sellingPrice * creditPct - sellingPrice * qtyPct) };
+            });
+            return { label: b.label, min: b.min, max: b.max, cells: cells };
+        });
+        const info = [];
+        if (gsmRow !== -1 && data[gsmRow][c] !== '') info.push('GSM: ' + data[gsmRow][c]);
+        if (kgRow !== -1 && data[kgRow][c] !== '') info.push('KG per Roll: ' + data[kgRow][c]);
+        out.push({
+            coreLabel: code,
+            pair: true, // shown two charts per row (screen, cart and PDF)
+            context: info.length ? [info.join('  |  ')] : [],
+            matrix: { terms: terms.map(function (t) { return t.label; }), rows: rows, uom: product.uom || "NO'S", dual: false }
+        });
     }
-    function catLabelFor(rowIdx, fallback) {
-        return (rowIdx !== -1 && data[rowIdx][0]) ? String(data[rowIdx][0]).trim() : fallback;
-    }
-
-    const incomingRow = findRow('price', 'incoming');
-    if (incomingRow === -1) return null;
-    const marginRow = findRow('price', 'margin');
-    const gsmRow = findRow('master', 'gsm');
-    const kgRow = findRow('master', 'kg');
-
-    const priceLabel = catLabelFor(incomingRow, 'Price');
-    const paymentLabels = ['7 - 15 DAYS', '16 - 30 DAYS', '31 - 90 DAYS'];
-    const discountLabels = ['1 - 19 ROLLS', '20 - 29 ROLLS', '30 - 49 ROLLS', '50 - 99 ROLLS', '100+ ROLLS'];
-    const paymentRows = paymentLabels.map(function (lbl) { const idx = findRow('payment term', lbl); return { idx: idx, label: lbl, catLabel: catLabelFor(idx, 'Payment Term') }; });
-    const discountRows = discountLabels.map(function (lbl) { const idx = findRow('discount', lbl); return { idx: idx, label: lbl, catLabel: catLabelFor(idx, 'Discount') }; });
-
-    const outRows = [];
-    if (gsmRow !== -1) outRows.push(data[gsmRow].slice(0, numCols));
-    if (kgRow !== -1) outRows.push(data[kgRow].slice(0, numCols));
-
-    const finalIncomingByCol = {};
-    const incomingOut = [priceLabel, 'INCOMING'];
-    for (let c = 2; c < numCols; c++) {
-        const inc = Number(data[incomingRow][c]) || 0;
-        const marginPct = marginRow !== -1 ? _parsePctValue(data[marginRow][c]) : 0;
-        const finalInc = inc * (1 + marginPct);
-        finalIncomingByCol[c] = finalInc;
-        incomingOut.push(Math.round(finalInc));
-    }
-    outRows.push(incomingOut);
-
-    paymentRows.forEach(function (pr) {
-        const rowOut = [pr.catLabel, pr.label];
-        for (let c = 2; c < numCols; c++) {
-            const pct = pr.idx !== -1 ? _parsePctValue(data[pr.idx][c]) : 0;
-            rowOut.push(_round2((finalIncomingByCol[c] || 0) * pct));
-        }
-        outRows.push(rowOut);
-    });
-
-    discountRows.forEach(function (dr) {
-        const rowOut = [dr.catLabel, dr.label];
-        for (let c = 2; c < numCols; c++) {
-            const pct = dr.idx !== -1 ? _parsePctValue(data[dr.idx][c]) : 0;
-            rowOut.push(_round2((finalIncomingByCol[c] || 0) * pct));
-        }
-        outRows.push(rowOut);
-    });
-
-    return { header: header.slice(0, numCols), rows: outRows };
+    return out.length ? out : null;
 }
 
 // ─── GARBAGE BAGS HELPERS ─────────────────────────────────────────────────────
@@ -5135,7 +5066,7 @@ function generateQuotationPDF(payload) {
         }).map(function (L) {
             if (L.matrixGroup && L.matrixGroup.length) {
                 const chartTitle = L.matrixTitle ? esc2(L.matrixTitle) : (L.category ? esc2(String(L.category).toUpperCase()) : esc2(L.name));
-                const subTables = L.matrixGroup.map(function (entry) {
+                const tables = L.matrixGroup.map(function (entry) {
                     const m = entry.matrix;
                     const headHtml = m.terms.map(function (t) { return '<th>' + esc2(t) + '</th>'; }).join('');
                     const rowsHtml = m.rows.map(function (row) {
@@ -5150,12 +5081,21 @@ function generateQuotationPDF(payload) {
                     const contextHtml = (entry.context && entry.context.length)
                         ? '<div style="font-size:9px;color:#444;margin-bottom:4px;line-height:1.5;">' + entry.context.map(function (c) { return esc2(c); }).join('<br/>') + '</div>'
                         : '';
-                    return `<div style="margin-top:8px;">
+                    return `<div style="margin-top:8px;page-break-inside:avoid;">
           <div style="font-size:10px;font-weight:800;color:#131921;margin-bottom:3px;">${esc2(entry.coreLabel)}</div>
           ${contextHtml}
           <table class="matrix-pdf-table"><thead><tr><th>Qty Bracket</th>${headHtml}</tr></thead><tbody>${rowsHtml}</tbody></table>
         </div>`;
-                }).join('');
+                });
+                let subTables = '';
+                if (L.matrixGroup[0].pair) {
+                    // A table, not flex/grid: it is what the PDF converter lays out reliably.
+                    for (let i = 0; i < tables.length; i += 2) {
+                        subTables += '<table class="pair-row"><tr><td>' + tables[i] + '</td><td>' + (tables[i + 1] || '') + '</td></tr></table>';
+                    }
+                } else {
+                    subTables = tables.join('');
+                }
                 return `<div class="bd-block">
         <div class="bd-head">${L.n}. ${chartTitle} — Full Rate Chart</div>
         ${subTables}
@@ -5311,6 +5251,9 @@ function generateQuotationPDF(payload) {
       table.matrix-pdf-table th{background-color:#d6e7f0;color:#000;padding:5px 7px;text-align:center;border:1.5px solid #8ba3b0;border-bottom:3px solid #2c4452;font-weight:900;font-size:10.5px;}
       table.matrix-pdf-table td{padding:5px 7px;border:1.5px solid #8ba3b0;text-align:center;}
       table.matrix-pdf-table td:first-child,table.matrix-pdf-table td:nth-child(2){font-weight:700;}
+      table.pair-row{width:100%;table-layout:fixed;border-collapse:collapse;page-break-inside:avoid;}
+      table.pair-row>tbody>tr>td{width:50%;vertical-align:top;padding:0 4px;}
+      table.pair-row table.matrix-pdf-table th,table.pair-row table.matrix-pdf-table td{padding:5px 3px;}
       .rc-gst-note{font-weight:800;font-size:11.5px;color:#131921;margin-top:6px;}
       .rc-color-note{font-weight:800;font-size:11.5px;color:#131921;margin-top:4px;font-style:italic;}
       .bd-head{font-size:10px;font-weight:700;color:#131921;background:#F2F2F2;padding:4px 8px;border-left:3px solid #F08804;margin-top:10px;}
