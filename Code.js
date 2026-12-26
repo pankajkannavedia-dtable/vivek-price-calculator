@@ -2841,14 +2841,14 @@ const _PRICING_HANDLERS = {
         const qtyPct = qtyMatch.discount;
         // Credit Term and Quantity Discount now always combine (no longer mutually exclusive)
         const afterCredit = baseRate * (1 + creditPct);
-        const finalRate = afterCredit * (1 - qtyPct);
+        const finalRate = Math.round(afterCredit * (1 - qtyPct));
         const fmtPct = function (p) { return (p * 100).toFixed(0) + '%'; };
         const breakdown = [
             { label: 'Selling Rate Basic (' + variant + ', from sheet)', value: baseRate, sign: '=' },
             { label: 'Credit Term: ' + paymentTerm + ' (' + fmtPct(creditPct) + ')', value: afterCredit - baseRate, sign: '+' },
             { label: 'Qty Discount' + (qtyMatch.label ? ' (' + qtyMatch.label + ' = ' + fmtPct(qtyPct) + ')' : ''), value: afterCredit * qtyPct, sign: '−' }
         ];
-        breakdown.push({ label: 'Final Rate per ' + (product.uom || 'PCS'), value: finalRate, sign: '=', highlight: true });
+        breakdown.push({ label: 'Final Rate per ' + (product.uom || 'PCS') + ' (rounded)', value: finalRate, sign: '=', highlight: true });
         return {
             configured: true, error: null, variant: variant, finalRate: finalRate,
             pieceRate: null, boxRate: null, total: finalRate * qty, uom: product.uom || 'PCS',
@@ -3791,7 +3791,7 @@ function _buildTearOffRollsChart(product, sheetName) {
     const rows = brackets.map(function (b) {
         const cells = termList.map(function (t) {
             const creditPct = (credit[t] !== undefined) ? credit[t] : 0;
-            const raw = basePrice * (1 - (b.discount || 0) + creditPct);
+            const raw = basePrice * (1 + creditPct) * (1 - (b.discount || 0));
             return { rate: Math.round(raw) };
         });
         const rowLabel = (b.label === 'Any Qty') ? 'GARBAGE BAGS TEAR OFF ROLLS' : b.label;
@@ -3825,7 +3825,7 @@ function _buildPpStrappingChart(product, sheetName) {
     const rows = brackets.map(function (b) {
         const cells = termList.map(function (t) {
             const creditPct = (credit[t] !== undefined) ? credit[t] : 0;
-            const raw = sellingPrice * (1 - (b.discount || 0) + creditPct);
+            const raw = sellingPrice * (1 + creditPct) * (1 - (b.discount || 0));
             return { rate: Math.round(raw) };
         });
         const rowLabel = (b.label === 'Any Qty') ? 'PP STRAPPING ROLLS ' + colName : b.label;
