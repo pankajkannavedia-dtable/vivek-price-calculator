@@ -3348,11 +3348,10 @@ const _PRICING_HANDLERS = {
             { label: 'Margin (' + fmtPct(marginPct) + ')', value: incoming * marginPct, sign: '+' },
             { label: 'Selling Price', value: sellingPrice, sign: '=', subtotal: true }
         ];
-        // Credit % and Qty Discount % both apply to the base Selling Price independently
-        // and combine additively (not compounded) — verified exactly against the sheet's
-        // manual reference table for code 1030.
+        // Credit % is added first; Qty Discount % then applies to that payment-term
+        // price (compounded, same as BOPP).
         const creditRupees = sellingPrice * creditPct;
-        const qtyRupees = sellingPrice * qtyPct;
+        const qtyRupees = (sellingPrice + creditRupees) * qtyPct;
         finalRate = sellingPrice + creditRupees - qtyRupees;
         breakdown.push({ label: 'Credit Term: ' + paymentTerm + ' (' + fmtPct(creditPct) + ')', value: creditRupees, sign: '+' });
         breakdown.push({ label: 'Qty Discount (' + qtyLabel + ' = ' + fmtPct(qtyPct) + ')', value: qtyRupees, sign: '−' });
@@ -3418,8 +3417,8 @@ const _PRICING_HANDLERS = {
         const afterMargin = incomingBoxRate * (1 + marginPct);
         const afterCredit = afterMargin * (1 + creditPct);
         const afterQty = afterCredit * (1 - qtyDiscPct);
-        const pieceRateFinal = afterQty / rollsPerBox;
-        const boxRateFinal = afterQty;
+        const boxRateFinal = Math.round(afterQty); // whole rupees, like every other chart
+        const pieceRateFinal = boxRateFinal / rollsPerBox; // per roll keeps paise
         const total = boxRateFinal * cbCount;
 
         const breakdown = [];
@@ -3438,7 +3437,7 @@ const _PRICING_HANDLERS = {
         breakdown.push({ label: 'Margin (' + (marginPct * 100).toFixed(0) + '%)', value: afterMargin - incomingBoxRate, sign: '+' });
         breakdown.push({ label: 'Credit Term: ' + paymentTerm + ' (' + (creditPct * 100).toFixed(2) + '%)', value: afterCredit - afterMargin, sign: creditPct >= 0 ? '+' : '-' });
         breakdown.push({ label: 'Qty Discount (CB ' + cbCount + (discMatch.label ? ' → ' + discMatch.label : '') + ' = ' + (qtyDiscPct * 100).toFixed(0) + '%)', value: afterCredit - afterQty, sign: '-' });
-        breakdown.push({ label: 'Box Rate (final, per Carton Box)', value: boxRateFinal, sign: '=', highlight: true });
+        breakdown.push({ label: 'Box Rate (final, per Carton Box, rounded)', value: boxRateFinal, sign: '=', highlight: true });
         breakdown.push({ label: 'Piece Rate (per roll, reference)', value: pieceRateFinal, sign: '=', subtotal: true });
 
         const cylNoteQtyGt0 = terms.cylinderManual ? _oneTimeChargeNote(extras, 'cylinderCost', 'Cylinder') : '';
@@ -4272,7 +4271,7 @@ function _findAirBubbleRow(sheetName, code) {
 // Qty=0 rate chart for AIR BUBBLE: one chart per code (1040, 1050, ...), qty
 // bracket x payment term, every cell the ready-to-quote rate. Uses the same row
 // lookup and formula as the qty>0 airBubble handler, so the two always agree:
-// Selling Price + Payment Term % - Qty Discount %, rounded. Margin stays hidden.
+// (Selling Price + Payment Term %) - Qty Discount %, rounded. Margin stays hidden.
 function _buildAirBubbleCodeCharts(product, sheetName) {
     const data = _readMasterRaw(sheetName);
     if (!data || !data.length) return null;
@@ -4302,7 +4301,7 @@ function _buildAirBubbleCodeCharts(product, sheetName) {
             const cells = terms.map(function (t) {
                 const creditPct = t.key ? _parsePctValue(row[t.key]) : 0;
                 const qtyPct = _parsePctValue(row[b.key]);
-                return { rate: Math.round(sellingPrice + sellingPrice * creditPct - sellingPrice * qtyPct) };
+                return { rate: Math.round(sellingPrice * (1 + creditPct) * (1 - qtyPct)) };
             });
             return { label: b.label, min: b.min, max: b.max, cells: cells };
         });
@@ -4678,7 +4677,7 @@ function _buildBoppMicronCharts(variantNormalized, length, widthInches, customer
         const rows = brackets.map(function (b) {
             const cells = termList.map(function (t) {
                 const creditPct = (terms.creditTerms[t] !== undefined) ? terms.creditTerms[t] : 0;
-                return { rate: _round2(afterMargin * (1 + creditPct) * (1 - b.pct)) };
+                return { rate: Math.round(afterMargin * (1 + creditPct) * (1 - b.pct)) };
             });
             return { label: b.label, min: b.lo, max: (b.hi === Infinity ? null : b.hi), cells: cells };
         });
@@ -4686,7 +4685,7 @@ function _buildBoppMicronCharts(variantNormalized, length, widthInches, customer
             coreLabel: m.micron + ' Microns',
             context: ['Box Rate per Carton Box  |  Rolls per Box: ' + m.rollsPerBox + '  |  Tubes: ' + m.tubes],
             pair: true,
-            matrix: { terms: termList, rows: rows, uom: 'BOX', dual: false, dp: 2 }
+            matrix: { terms: termList, rows: rows, uom: 'BOX', dual: false }
         };
     });
     return out.length ? out : null;
